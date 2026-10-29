@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>syllatracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/lucide@1.64.0"></script>
+    <style>
+        :root {
+            --bg: #f3eee6;
+            --card: rgba(255, 253, 249, .88);
+            --bd: #dfd4c6;
+            color-scheme: light;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        html,
+        body {
+            min-height: 100%
+        }
+
+        body {
+            background: radial-gradient(900px 420px at 85% -10%, rgba(173, 139, 103, .16), transparent), linear-gradient(135deg, #f7f3ed, #eee5d9);
+            color: #34271e;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(67, 45, 28, .045)
+        }
+
+        .btn {
+            padding: .4rem .75rem;
+            border-radius: 9px;
+            border: 1px solid var(--bd);
+            font-size: 13px;
+            font-weight: 500;
+            transition: .15s;
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem
+        }
+
+        .btn:hover {
+            background: #eee5d9
+        }
+
+        .pri {
+            background: #6b4932;
+            border-color: transparent;
+            color: #fff
+        }
+
+        .pri:hover {
+            background: #503522
+        }
+
+        .in {
+            width: 100%;
+            background: rgba(255, 253, 249, .9);
+            border: 1px solid var(--bd);
+            border-radius: 9px;
+            padding: .5rem .7rem;
+            font-size: 13px;
+            color: #34271e
+        }
+
+        .in:focus {
+            border-color: #9a7656;
+            outline: 0
+        }
+
+        .auth-layout {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 1.5rem
+        }
+
+        .auth-panel {
+            width: min(100%, 420px);
+            padding: 2rem;
+            background: rgba(255, 253, 249, .94);
+            border: 1px solid #dfd4c6;
+            border-radius: 10px;
+            box-shadow: 0 16px 48px rgba(67, 45, 28, .1)
+        }
+
+        .auth-brand {
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+            color: #4b3527;
+            font-weight: 700
+        }
+
+        .auth-mark {
+            width: 2rem;
+            height: 2rem;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: #6b4932;
+            color: #fffdf9
+        }
+
+        .auth-message {
+            min-height: 1.25rem;
+            color: #805c3d;
+            font-size: 13px
+        }
+
+        .auth-message.error {
+            color: #a34f3c
+        }
+
+        .auth-switch {
+            border: 0;
+            background: transparent;
+            color: #6b4932;
+            text-decoration: underline;
+            cursor: pointer
+        }
+
+        .auth-config {
+            padding: .75rem;
+            border: 1px solid #dfd4c6;
+            border-radius: 8px;
+            background: #f3eee6;
+            color: #756456;
+            font-size: 12px
+        }
+
+        select option {
+            background: #fffdf9;
+            color: #34271e
+        }
+
+        .trk {
+            height: 8px;
+            border-radius: 9px;
+            background: #e6ddd1;
+            overflow: hidden;
+            position: relative
+        }
+
+        .bar {
+            height: 100%;
+            border-radius: 9px;
+            background: linear-gradient(90deg, #735238, #b08a61);
+            transition: width .9s cubic-bezier(.2, .8, .2, 1)
+        }
+
+        .fade,
+        .pop {
+            animation: fade .3s ease
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid #9a7656;
+            outline-offset: 2px
+        }
+
+        #app {
+            color: #34271e
+        }
+
+        #app > header {
+            background-color: #4b3527 !important;
+            border-bottom-color: #806247;
+            color: #fbf5eb;
+            box-shadow: 0 3px 12px rgba(48, 31, 19, .16)
+        }
+
+        #app > header .text-zinc-400,
+        #app > header .text-zinc-500 {
+            color: #e0d1bf
+        }
+
+        #app > header [class~="bg-white/5"] {
+            background-color: rgba(255, 253, 249, .12)
+        }
+
+        #app > header [class~="bg-indigo-500"] {
+            background-color: #ead9c5;
+            color: #4b3527
+        }
+
+        #app .text-zinc-300,
+        #app .text-zinc-400,
+        #app .text-zinc-500 {
+            color: #756456
+        }
+
+        #app .text-zinc-600 {
+            color: #948474
+        }
+
+        #app .text-white {
+            color: #fffdf9
+        }
+
+        #app .text-indigo-400 {
+            color: #805c3d
+        }
+
+        #app .text-red-400 {
+            color: #a34f3c
+        }
+
+        #app .text-emerald-400 {
+            color: #58704f
+        }
+
+        #app .text-amber-400 {
+            color: #916738
+        }
+
+        #app [class~="bg-white/5"],
+        #app [class~="bg-white/10"] {
+            background-color: rgba(107, 73, 50, .07)
+        }
+
+        #app [class~="hover:bg-white/5"]:hover,
+        #app [class~="hover:bg-white/10"]:hover {
+            background-color: rgba(107, 73, 50, .1)
+        }
+
+        #app [class~="bg-indigo-500"] {
+            background-color: #6b4932
+        }
+
+        #app [class~="from-indigo-500"] {
+            --tw-gradient-from: #9c7958 var(--tw-gradient-from-position);
+            --tw-gradient-to: rgb(156 121 88 / 0%) var(--tw-gradient-to-position)
+        }
+
+        #app [class~="to-violet-500"] {
+            --tw-gradient-to: #5d4030 var(--tw-gradient-to-position)
+        }
+
+        #app [class~="bg-red-500/15"] {
+            background-color: #f4e3dc
+        }
+
+        #app [class~="text-red-400"] {
+            color: #a34f3c
+        }
+
+        #app [class~="border-red-500/30"] {
+            border-color: #d7aa9b
+        }
+
+        #app [class~="bg-emerald-500/15"] {
+            background-color: #e7eddf
+        }
+
+        #app [class~="text-emerald-400"] {
+            color: #58704f
+        }
+
+        #app [class~="border-emerald-500/30"] {
+            border-color: #b7c5aa
+        }
+
+        #app [class~="bg-emerald-400"] {
+            background-color: #718764
+        }
+
+        #app [class~="bg-white/70"] {
+            background-color: rgba(107, 73, 50, .55)
+        }
+
+        #app [class~="border-white/5"],
+        #app [class~="border-white/10"] {
+            border-color: #e7ded2
+        }
+
+        #modal [class~="bg-zinc-900"],
+        #toast [class~="bg-zinc-800"] {
+            background-color: #fffdf9
+        }
+
+        #modal [class~="bg-white"] {
+            background-color: #fbf8f2
+        }
+
+        #modal [class~="text-zinc-900"] {
+            color: #34271e
+        }
+
+        #modal [class~="text-zinc-500"] {
+            color: #756456
+        }
+
+        #modal [class~="border-zinc-800"] {
+            border-color: #6b4932
+        }
+
+        #modal [class~="bg-zinc-100"] {
+            background-color: #eee5d9
+        }
+
+        #modal [class~="border-zinc-300"] {
+            border-color: #dfd4c6
+        }
+
+        #modal [class~="border-zinc-300"] th {
+            background-color: #eee5d9
+        }
+
+        #modal [class~="text-red-600"] {
+            color: #a34f3c
+        }
+
+        #modal [class~="text-emerald-700"] {
+            color: #58704f
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important;
+                transition: none !important
+            }
+        }
+
+        @media print {
+            body>*:not(#modal) {
+                display: none !important
+            }
+
+            #modal {
+                position: static !important;
+                background: #fff !important;
+                padding: 0 !important
+            }
+
+            .no-print {
+                display: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app"></div>
+    <div id="modal" class="hidden"></div>
+    <div id="toast" class="fixed bottom-4 right-4 z-[60]"></div>
+    <script>
+        const LBL = ['Not started', 'In progress', 'Completed'],
+            DOT = ['#b65d48', '#bd8b4e', '#718764', '#806247'];
+        const SUPABASE_URL = 'https://ebrdwpjcgdovftyabkqt.supabase.co',
+            SUPABASE_ANON_KEY = 'sb_publishable_WQb0mzg6ePWCs7KD99Se5A_3XAET3Q8',
+            supabaseConfigured = !SUPABASE_URL.includes('YOUR_') && !SUPABASE_ANON_KEY.includes('YOUR_'),
+            authClient = supabaseConfigured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+        const ROLE = {
+            hod: 'HOD',
+            teacher: 'Teacher',
+            principal: 'Principal'
+        };
+        const NAV = {
+            hod: [
+                ['planning', 'Planning', 'clipboard-list'],
+                ['tracker', 'Curriculum', 'book-open'],
+                ['audit', 'Audit log', 'shield-check'],
+                ['overview', 'Overview', 'layout-dashboard']
+            ],
+            teacher: [
+                ['tracker', 'My curriculum', 'book-open']
+            ],
+            principal: [
+                ['overview', 'Overview', 'layout-dashboard'],
+                ['audit', 'Audit log', 'shield-check']
+            ]
+        };
+        const $ = s => document.querySelector(s),
+            A = () => [...document.querySelectorAll('[data-w],[data-o]')],
+            esc = s => String(s ?? '').replace(/[&<>"]/g, m => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;'
+            } [m]));
+        const tps = c => c.units.flatMap((u, ui) => u.chs.flatMap((ch, ci) => ch.tp.map((t, ti) => ({
+            t,
+            h: ch.h / ch.tp.length,
+            id: ui + '.' + ci + '.' + ti
+        }))));
+
+        let S = {
+                role: 'principal',
+                tab: 'overview',
+                courses: [],
+                log: [],
+                rem: {}
+            },
+            ACTIVE_USER_ID = null,
+            CURRENT_USER = null,
+            AUTH_MODE = 'signin';
+        const U = {
+                g: 0,
+                f: 'All',
+                open: {},
+                i: {},
+                sel: null,
+                q: '',
+                tc: 'All',
+                vs: 'All'
+            },
+            V = {},
+            act = {};
+        let last = '';
+        const queryRows = async (table, configure) => {
+            let query = authClient.from(table);
+            if (configure) query = configure(query);
+            const { data, error } = await query;
+            if (error) throw error;
+            return data || []
+        };
+
+        const recordActivity = async (courseId, eventType, details) => {
+            const { error } = await authClient.from('activity_log').insert({
+                course_id: courseId,
+                actor_id: CURRENT_USER.id,
+                event_type: eventType,
+                details
+            });
+            if (error) throw error
+        };
+
+        const refreshWorkspace = async () => {
+            await loadUserState(CURRENT_USER.id, S.role);
+            render()
+        };
+
+        function renderAuth(message = '', sessionUser = null, isError = false) {
+            const signup = AUTH_MODE === 'signup';
+            const configMessage = !authClient ? (supabaseConfigured ? 'The authentication library did not load. Check your connection and reload.' : 'To enable account access, add your Supabase project URL and publishable key in the page configuration.') : '';
+            $('#app').innerHTML = `<main class="auth-layout"><section class="auth-panel"><div class="auth-brand mb-8"><span class="auth-mark">${ic('graduation-cap')}</span>syllatracker</div><h1 class="text-2xl font-semibold mb-2">${signup?'Create your account':'Welcome back'}</h1><p class="text-sm text-zinc-500 mb-6">${signup?'Sign up with your school email to request access.':'Sign in to continue to your syllabus workspace.'}</p>${configMessage?`<div class="auth-config mb-4">${esc(configMessage)}</div>`:''}<form id="auth-form" class="grid gap-3"><label class="text-sm font-medium" for="auth-email">Email</label><input class="in" id="auth-email" name="email" type="email" autocomplete="email" required><label class="text-sm font-medium" for="auth-password">Password</label><input class="in" id="auth-password" name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="8" required><div id="auth-message" class="auth-message ${isError?'error':''}" role="status" aria-live="polite">${esc(message)}</div><button class="btn pri w-full justify-center" type="submit" ${authClient?'':'disabled'}>${signup?'Create account':'Sign in'}</button></form><div class="mt-5 text-sm text-center">${signup?'Already have an account?':'New to syllatracker?'} <button class="auth-switch" type="button" data-auth-action="toggle">${signup?'Sign in':'Create account'}</button></div>${sessionUser?`<button class="btn w-full justify-center mt-4" type="button" data-auth-action="signout">${ic('log-out')} Sign out</button>`:''}<p class="text-xs text-zinc-500 mt-6">Your role must be assigned by an administrator before you can access the workspace.</p></section></main>`;
+            window.lucide && lucide.createIcons()
+        }
+
+        function showAuthMessage(message, isError = false) {
+            const target = $('#auth-message');
+            if (!target) return;
+            target.textContent = message;
+            target.classList.toggle('error', isError)
+        }
+
+        async function loadUserState(userId, role) {
+            const courses = await queryRows('courses', q => q.select('id,name,grade,faculty,teacher_id,pace').order('created_at'));
+            const courseIds = courses.map(c => c.id);
+            const units = courseIds.length ? await queryRows('course_units', q => q.select('id,course_id,name,sort_order').in('course_id', courseIds).order('sort_order')) : [];
+            const unitIds = units.map(u => u.id);
+            const chapters = unitIds.length ? await queryRows('chapters', q => q.select('id,unit_id,title,teaching_hours,sort_order').in('unit_id', unitIds).order('sort_order')) : [];
+            const chapterIds = chapters.map(ch => ch.id);
+            const topics = chapterIds.length ? await queryRows('course_topics', q => q.select('id,chapter_id,title,teaching_hours,sort_order').in('chapter_id', chapterIds).order('sort_order')) : [];
+            const topicIds = topics.map(t => t.id);
+            const [progress, verifications, activity, reminders] = topicIds.length ? await Promise.all([
+                queryRows('topic_progress', q => {
+                    q = q.select('topic_id,teacher_id,status,completed_at,resource_url,notes').in('topic_id', topicIds);
+                    return role === 'teacher' ? q.eq('teacher_id', userId) : q
+                }),
+                queryRows('topic_verifications', q => q.select('topic_id,verified_by,verified_at').in('topic_id', topicIds)),
+                queryRows('activity_log', q => q.select('course_id,actor_id,event_type,details,created_at').order('created_at', { ascending: false }).limit(30)),
+                queryRows('course_reminders', q => q.select('course_id,sent_at').order('sent_at', { ascending: false }))
+            ]) : [[], [], await queryRows('activity_log', q => q.select('course_id,actor_id,event_type,details,created_at').order('created_at', { ascending: false }).limit(30)), await queryRows('course_reminders', q => q.select('course_id,sent_at').order('sent_at', { ascending: false }))];
+            const progressByTopic = new Map(progress.map(row => [row.topic_id, row]));
+            const verificationByTopic = new Map(verifications.map(row => [row.topic_id, row]));
+            const topicsByChapter = new Map();
+            topics.forEach(row => {
+                const state = progressByTopic.get(row.id),
+                    verification = verificationByTopic.get(row.id),
+                    list = topicsByChapter.get(row.chapter_id) || [];
+                list.push({
+                    id: row.id,
+                    n: row.title,
+                    h: row.teaching_hours,
+                    s: state?.status || 0,
+                    d: state?.completed_at,
+                    v: !!verification,
+                    by: verification?.verified_by,
+                    note: state?.notes || '',
+                    link: state?.resource_url || ''
+                });
+                topicsByChapter.set(row.chapter_id, list)
+            });
+            const chaptersByUnit = new Map();
+            chapters.forEach(row => {
+                const list = chaptersByUnit.get(row.unit_id) || [];
+                list.push({ t: row.title, h: Number(row.teaching_hours), tp: topicsByChapter.get(row.id) || [] });
+                chaptersByUnit.set(row.unit_id, list)
+            });
+            const unitsByCourse = new Map();
+            units.forEach(row => {
+                const list = unitsByCourse.get(row.course_id) || [];
+                list.push({ n: row.name, chs: chaptersByUnit.get(row.id) || [] });
+                unitsByCourse.set(row.course_id, list)
+            });
+            const eventKinds = { topic_started: 1, topic_completed: 2, course_created: 3, reminder_sent: 3, topic_verified: 3 };
+            const reminderByCourse = {};
+            reminders.forEach(row => {
+                if (!reminderByCourse[row.course_id]) reminderByCourse[row.course_id] = new Date(row.sent_at).getTime()
+            });
+            S.role = role;
+            S.tab = NAV[role][0][0];
+            S.courses = courses.map(row => ({
+                id: row.id,
+                name: row.name,
+                grade: row.grade,
+                fac: row.faculty,
+                teacher_id: row.teacher_id,
+                teacher: row.teacher_id === userId ? CURRENT_USER.email : 'Teacher ' + row.teacher_id.slice(0, 8),
+                pace: row.pace,
+                units: unitsByCourse.get(row.id) || []
+            }));
+            S.log = activity.map(row => ({
+                w: row.actor_id === userId ? CURRENT_USER.email : 'User ' + row.actor_id.slice(0, 8),
+                m: row.details,
+                k: eventKinds[row.event_type] || 3,
+                t: new Date(row.created_at).getTime()
+            }));
+            S.rem = reminderByCourse
+        }
+
+        async function enterWorkspace(session) {
+            CURRENT_USER = session.user;
+            const { data: profile, error } = await authClient.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+            if (error) {
+                renderAuth('Could not load your role. Confirm the profiles table and its read policy are set up.', session.user, true);
+                return
+            }
+            if (!profile || !NAV[profile.role]) {
+                renderAuth('Your account is active, but an administrator must assign Teacher, HOD/Admin, or Principal access.', session.user);
+                return
+            }
+            if (ACTIVE_USER_ID === session.user.id && S.role === profile.role) return;
+            try {
+                await loadUserState(session.user.id, profile.role);
+                ACTIVE_USER_ID = session.user.id;
+                U.sel = null;
+                U.i = {};
+                U.open = {};
+                render()
+            } catch (loadError) {
+                renderAuth('Could not load workspace data. Check that all database tables and policies are installed.', session.user, true)
+            }
+        }
+
+        function startAuth() {
+            if (!authClient) {
+                renderAuth();
+                return
+            }
+            authClient.auth.onAuthStateChange((_event, session) => {
+                setTimeout(() => {
+                    if (session) enterWorkspace(session);
+                    else {
+                        ACTIVE_USER_ID = null;
+                        CURRENT_USER = null;
+                        S = { role: 'principal', tab: 'overview', courses: [], log: [], rem: {} };
+                        AUTH_MODE = 'signin';
+                        renderAuth()
+                    }
+                }, 0)
+            })
+        }
+        const ago = t => {
+            const m = Math.max(0, Math.round((Date.now() - t) / 6e4));
+            return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'
+        };
+        const hrs = c => tps(c).reduce((a, x) => a + x.h, 0),
+            dn = c => tps(c).reduce((a, x) => a + x.h * x.t.s / 2, 0),
+            pct = c => Math.round(dn(c) / hrs(c) * 100) || 0,
+            gap = c => c.pace - pct(c),
+            late = c => gap(c) > 15;
+        const cp = ch => Math.round(ch.tp.reduce((a, t) => a + t.s, 0) / ch.tp.length * 50);
+        const up = u => Math.round(u.chs.reduce((a, ch) => a + ch.tp.reduce((b, t) => b + t.s, 0), 0) / u.chs.reduce((a, ch) => a + ch.tp.length, 0) * 50);
+        const lab = c => `Grade ${c.grade} · ${esc(c.name)}`,
+            fc = () => S.courses.filter(c => (!U.g || c.grade === U.g) && (U.f === 'All' || c.fac === U.f));
+        const mine = () => S.courses,
+            cur = () => S.courses.find(c => c.id === U.sel),
+            T = id => {
+                const [u, c, t] = id.split('.');
+                return cur().units[u].chs[c].tp[t]
+            };
+        const bar = p => `<div class="trk"><div class="bar" data-w="${p}" style="width:0"></div></div>`,
+            ic = n => `<i data-lucide="${n}" class="w-4 h-4 inline-block"></i>`;
+        const tag = c => late(c) ? `<span class="px-2 py-0.5 rounded-full text-xs bg-red-500/15 text-red-400 border border-red-500/30">Behind by ${gap(c)}%</span>` : `<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">On track</span>`;
+        const tbl = (h, r) => `<table class="w-full text-sm text-left"><thead class="text-xs text-zinc-500"><tr>${h.map(x=>`<th class="p-3 font-medium whitespace-nowrap">${x}</th>`).join('')}</tr></thead><tbody id="tb">${r}</tbody></table>`;
+        const L = t => `<label class="text-xs text-zinc-400 block mb-1">${t}</label>`,
+            dlg = (t, b) => `<div class="card !bg-zinc-900 p-5 w-full max-w-md"><div class="flex justify-between items-center mb-4"><b>${t}</b><button data-act="close" class="text-zinc-400" aria-label="Close">${ic('x')}</button></div>${b}</div>`;
+        const modal = h => {
+            const m = $('#modal');
+            m.className = 'fixed inset-0 z-50 flex justify-center p-3 overflow-y-auto bg-black/70 backdrop-blur-sm';
+            m.innerHTML = `<div class="pop w-full flex justify-center my-auto">${h}</div>`;
+            window.lucide && lucide.createIcons()
+        };
+        const closeM = () => {
+            $('#modal').className = 'hidden';
+            $('#modal').innerHTML = ''
+        };
+        const toast = m => {
+            const d = document.createElement('div');
+            d.className = 'pop card !bg-zinc-800 px-4 py-2 text-sm mb-2';
+            d.textContent = m;
+            $('#toast').append(d);
+            setTimeout(() => d.remove(), 2600)
+        };
+        const seg = (k, vs) => vs.map(v => `<button data-act="flt" data-k="${k}" data-v="${v}" class="px-3 py-1 rounded-lg text-xs ${U[k]===v?'bg-indigo-500 text-white':'text-zinc-400 hover:text-white'}">${typeof v==='number'?(v?'Grade '+v:'All'):v}</button>`).join('');
+
+        V.overview = () => {
+            const cs = fc(),
+                H = cs.reduce((a, c) => a + hrs(c), 0),
+                D = cs.reduce((a, c) => a + dn(c), 0),
+                P = H ? Math.round(D / H * 100) : 0,
+                lt = cs.filter(late),
+                g = {};
+            cs.forEach(c => {
+                const o = g[c.name] = g[c.name] || {
+                    H: 0,
+                    D: 0,
+                    p: 0,
+                    n: 0
+                };
+                o.H += hrs(c);
+                o.D += dn(c);
+                o.p += c.pace;
+                o.n++
+            });
+            const K = (t, v, s, x = '') => `<div class="card p-4"><div class="text-xs text-zinc-400">${t}</div><div class="text-2xl font-semibold mt-1 ${x}">${v}</div><div class="text-xs text-zinc-500 mt-1">${s}</div></div>`;
+            return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+ <div class="card p-4 col-span-2 lg:col-span-1 flex items-center gap-4"><svg width="92" height="92" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle cx="60" cy="60" r="48" fill="none" stroke="#6366f1" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.6" data-o="${(301.6*(1-P/100)).toFixed(1)}" style="stroke-dashoffset:301.6;transition:stroke-dashoffset 1s;transform:rotate(-90deg);transform-origin:60px 60px"/><text x="60" y="67" text-anchor="middle" fill="#fff" font-size="24" font-weight="600">${P}%</text></svg><div class="text-xs text-zinc-400">Overall syllabus progress<div class="text-zinc-500 mt-1">Weighted by teaching hours</div></div></div>
+ ${K('Active subjects',cs.length,`${new Set(cs.map(c=>c.fac)).size} faculties · Grades ${[...new Set(cs.map(c=>c.grade))].sort().join(' & ')||'none'}`)}
+ ${K('Behind schedule',lt.length,lt.map(c=>esc(c.name)+' G'+c.grade).join(', ')||'Every subject is on pace',lt.length?'text-red-400':'text-emerald-400')}
+ ${K('Syllabus hours',Math.round(D)+' / '+Math.round(H)+' h',Math.round(H-D)+' h remaining')}</div>
+ <div class="grid lg:grid-cols-3 gap-3"><div class="card p-4 lg:col-span-2"><div class="flex flex-wrap gap-2 justify-between mb-4"><b class="font-medium">Progress by department</b><div class="flex flex-wrap gap-2"><div class="flex bg-white/5 rounded-lg p-0.5">${seg('g',[0,11,12])}</div><div class="flex bg-white/5 rounded-lg p-0.5">${seg('f',['All','Science','Management'])}</div></div></div>
+ ${Object.entries(g).map(([n,o])=>{const p=Math.round(o.D/o.H*100),pp=Math.round(o.p/o.n);return `<div class="mb-3 hover:bg-white/5 rounded-lg p-1" title="${esc(n)}: ${p}% complete, ${pp}% projected pace"><div class="flex justify-between text-xs mb-1"><span>${esc(n)}</span><span class="text-zinc-400">${p}% <span class="text-zinc-600">/ ${pp}% pace</span></span></div><div class="trk"><div class="bar" data-w="${p}" style="width:0"></div><span class="absolute top-0 h-full w-0.5 bg-white/70" style="left:${pp}%"></span></div></div>`}).join('')||'<div class="text-sm text-zinc-500">No subjects match these filters. Choose All to see every subject.</div>'}
+ <div class="text-xs text-zinc-500 mt-2">The white tick marks the projected calendar pace.</div></div>
+ <div class="card p-4"><b class="font-medium flex items-center gap-2 mb-2"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>Live activity</b>${S.log.length?S.log.slice(0,8).map(l=>`<div class="flex gap-2 py-2 border-t border-white/5 text-sm"><span class="mt-1.5 w-2 h-2 shrink-0 rounded-full" style="background:${DOT[l.k]}"></span><div><b class="font-medium">${esc(l.w)}</b> <span class="text-zinc-400">${esc(l.m)}</span><div class="text-xs text-zinc-500">${ago(l.t)}</div></div></div>`).join(''):'<div class="text-sm text-zinc-500">No recent activity.</div>'}</div></div>`
+        };
+
+        V.tracker = () => {
+            const m = mine(),
+                c = cur();
+            if (!c) return `<div class="card p-4 text-sm text-zinc-500">No courses have been added yet. Ask an administrator to add a subject.</div>`;
+            const p = pct(c);
+            if (!U.i[c.id]) {
+                U.i[c.id] = 1;
+                U.open[c.id + '0.0'] = true
+            }
+            return `<div class="flex flex-wrap gap-3 items-center mb-4"><select data-chg="sel" class="in !w-auto">${m.map(x=>`<option value="${x.id}" ${x===c?'selected':''}>Grade ${x.grade} - ${esc(x.name)}</option>`).join('')}</select>${tag(c)}<span class="text-xs text-zinc-400">Taught by ${esc(c.teacher)}</span></div>
+ <div class="card p-4 mb-4"><div class="flex justify-between text-sm mb-2"><span>Subject progress</span><b>${p}%</b></div>${bar(p)}<div class="flex justify-between text-xs text-zinc-500 mt-2"><span>${Math.round(dn(c))} of ${Math.round(hrs(c))} h taught</span><span>Projected pace ${c.pace}%</span></div></div>
+ ${c.units.map((u,ui)=>`<div class="mb-4"><div class="text-sm font-medium text-zinc-300 mb-2">Unit ${ui+1}: ${esc(u.n)} <span class="text-xs text-zinc-500 font-normal">${up(u)}% complete</span></div>${u.chs.map((ch,ci)=>{const k=c.id+ui+'.'+ci,o=U.open[k];return `<div class="card mb-2 overflow-hidden"><button data-act="tog" data-k="${k}" class="w-full flex items-center gap-3 p-3 text-left"><span class="flex-1 text-sm font-medium">${esc(ch.t)}</span><span class="text-xs text-zinc-500">${ch.h} h</span><span class="w-16 hidden sm:block">${bar(cp(ch))}</span><span class="text-xs w-9 text-right">${cp(ch)}%</span><span class="${o?'rotate-180':''} transition">${ic('chevron-down')}</span></button>${o?`<div class="border-t border-white/5 px-3 py-1">${ch.tp.map((t,ti)=>`<div class="flex items-center gap-2 py-2 text-sm"><button data-act="cyc" data-id="${ui}.${ci}.${ti}" class="btn !px-2 !py-1 w-32 shrink-0 text-left" title="Click to change status" ${S.role==='teacher'?'':'disabled'}><span class="w-2 h-2 rounded-full" style="background:${DOT[t.s]}"></span>${LBL[t.s]}</button><span class="flex-1 ${t.s==2?'text-zinc-500 line-through':''}">${esc(t.n)}</span>${t.link?`<a href="${esc(t.link)}" target="_blank" rel="noopener" class="text-indigo-400 text-xs">Slides</a>`:''}<button data-act="res" data-id="${ui}.${ci}.${ti}" class="btn !px-2 !py-1" title="Attach slides, notes or a lab log" ${S.role==='teacher'?'':'disabled'}>${ic('link')}${t.note?' •':''}</button></div>`).join('')}</div>`:''}</div>`}).join('')}</div>`).join('')}`
+        };
+
+        V.planning = () => {
+            const lt = S.courses.filter(late);
+            return `<div class="flex flex-wrap gap-2 justify-between items-center mb-3"><div class="font-medium">Alert engine <span class="text-xs text-zinc-500 ml-1">Flags subjects more than 15% behind projected pace</span></div><button data-act="addc" class="btn pri">${ic('plus')} Add subject</button></div>
+ ${lt.length?lt.map(c=>`<div class="card p-4 mb-3 !border-red-500/30 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[200px]"><div class="font-medium flex flex-wrap gap-2 items-center">${lab(c)} ${tag(c)}</div><div class="text-xs text-zinc-400 mt-1">${esc(c.teacher)}: ${pct(c)}% complete vs ${c.pace}% projected</div></div><button data-act="remind" data-id="${c.id}" class="btn ${S.rem[c.id]?'':'pri'}">${ic('send')} ${S.rem[c.id]?'Reminded '+ago(S.rem[c.id]):'Send reminder'}</button></div>`).join(''):'<div class="card p-4 mb-3 text-sm text-emerald-400">All subjects are within 15% of projected pace.</div>'}
+ <div class="font-medium mt-6 mb-3">Course master</div><div class="card overflow-x-auto">${tbl(['Subject','Teacher','Faculty','Hours','Progress','Pace','Status'],S.courses.map(c=>`<tr class="border-t border-white/5"><td class="p-3 whitespace-nowrap">${lab(c)}</td><td class="p-3 whitespace-nowrap">${esc(c.teacher)}</td><td class="p-3">${c.fac}</td><td class="p-3">${Math.round(hrs(c))} h</td><td class="p-3 min-w-[120px]">${bar(pct(c))}<span class="text-xs text-zinc-400">${pct(c)}%</span></td><td class="p-3">${c.pace}%</td><td class="p-3">${tag(c)}</td></tr>`).join(''))}</div>`
+        };
+
+        const arows = () => {
+            const a = [];
+            S.courses.forEach(c => tps(c).forEach(x => {
+                if (x.t.s === 2) a.push({
+                    c,
+                    t: x.t,
+                    id: x.id
+                })
+            }));
+            return a.filter(r => (U.tc === 'All' || r.c.teacher === U.tc) && (U.vs === 'All' || (U.vs === 'Verified') === !!r.t.v) && (r.t.n + ' ' + r.c.name).toLowerCase().includes(U.q.toLowerCase())).sort((x, y) => (y.t.d || '').localeCompare(x.t.d || '')).map(r => `<tr class="border-t border-white/5"><td class="p-3 whitespace-nowrap">${r.t.d}</td><td class="p-3">${esc(r.t.n)}</td><td class="p-3 whitespace-nowrap">${lab(r.c)}</td><td class="p-3 whitespace-nowrap">${esc(r.t.by||r.c.teacher)}</td><td class="p-3">${S.role==='hod'?`<button data-act="ver" data-c="${r.c.id}" data-id="${r.id}" class="btn !py-0.5 ${r.t.v?'text-emerald-400':'text-amber-400'}">${r.t.v?'Verified ✓':'Verify'}</button>`:`<span class="${r.t.v?'text-emerald-400':'text-amber-400'}">${r.t.v?'Verified':'Pending'}</span>`}</td></tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-zinc-500">No completed topics match these filters. Clear the search or choose All.</td></tr>'
+        };
+        V.audit = () => `<div class="flex flex-wrap gap-2 mb-3"><input data-inp="q" value="${esc(U.q)}" placeholder="Search topic or subject" class="in !w-60" aria-label="Search audit log"><select data-chg="tc" class="in !w-auto">${['All',...new Set(S.courses.map(c=>c.teacher))].map(t=>`<option ${t===U.tc?'selected':''}>${esc(t)}</option>`).join('')}</select><select data-chg="vs" class="in !w-auto">${['All','Verified','Pending'].map(t=>`<option ${t===U.vs?'selected':''}>${t}</option>`).join('')}</select></div><div class="card overflow-x-auto">${tbl(['Date completed','Topic','Subject','Teacher','Status'],arows())}</div>`;
+
+        function render() {
+            const nav = NAV[S.role];
+            if (!nav.find(n => n[0] === S.tab)) S.tab = nav[0][0];
+            if (S.tab === 'tracker' && mine().length && !mine().find(x => x.id === U.sel)) U.sel = mine()[0].id;
+            const sig = [S.role, S.tab, U.sel, U.g, U.f].join(),
+                fresh = sig !== last,
+                old = fresh ? [] : A().map(e => e.style.width || e.style.strokeDashoffset);
+            last = sig;
+            $('#app').innerHTML = `<header class="sticky top-0 z-30 backdrop-blur bg-[#09090b]/80 border-b border-white/10"><div class="flex flex-wrap items-center gap-3 px-4 py-3"><div class="flex items-center gap-2 font-semibold"><span class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 grid place-items-center">${ic('graduation-cap')}</span>syllatracker</div><div class="flex items-center gap-3 ml-auto"><span class="hidden sm:inline text-sm text-zinc-400">${esc(CURRENT_USER?.email || '')}</span><button data-auth-action="signout" class="btn">${ic('log-out')} Sign out</button></div><button data-act="rep" class="btn w-full sm:w-auto">${ic('file-text')} Generate Board Audit Report</button></div></header>
+ <div class="md:flex max-w-7xl mx-auto"><nav class="flex md:flex-col gap-1 p-3 overflow-x-auto md:w-52 shrink-0">${nav.map(n=>`<button data-act="tab" data-v="${n[0]}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm whitespace-nowrap ${S.tab===n[0]?'bg-white/10 text-white':'text-zinc-400 hover:bg-white/5'}">${ic(n[2])}${n[1]}</button>`).join('')}<button data-act="reset" class="btn md:mt-auto !text-xs text-zinc-500 whitespace-nowrap">${ic('refresh-cw')} Refresh data</button></nav>
+ <main class="flex-1 min-w-0 p-3 md:p-5 ${fresh?'fade':''}"><h1 class="text-xl font-semibold mb-4">${nav.find(n=>n[0]===S.tab)[1]} <span class="text-sm font-normal text-zinc-500">${ROLE[S.role]} view</span></h1>${V[S.tab]()}</main></div>`;
+            A().forEach((e, i) => {
+                if (old[i]) {
+                    if (e.dataset.w) e.style.width = old[i];
+                    else e.style.strokeDashoffset = old[i]
+                }
+            });
+            requestAnimationFrame(() => requestAnimationFrame(() => A().forEach(e => {
+                if (e.dataset.w) e.style.width = e.dataset.w + '%';
+                else e.style.strokeDashoffset = e.dataset.o
+            })));
+            window.lucide && lucide.createIcons()
+        }
+
+        act.tab = b => {
+            S.tab = b.dataset.v;
+            render()
+        };
+        act.flt = b => {
+            U[b.dataset.k] = b.dataset.k === 'g' ? +b.dataset.v : b.dataset.v;
+            render()
+        };
+        act.tog = b => {
+            U.open[b.dataset.k] = !U.open[b.dataset.k];
+            render()
+        };
+        act.cyc = async b => {
+            const c = cur(),
+                t = T(b.dataset.id),
+                status = (t.s + 1) % 3,
+                completedAt = status === 2 ? new Date().toISOString().slice(0, 10) : null;
+            if (S.role !== 'teacher' || c.teacher_id !== CURRENT_USER.id) return toast('Only the assigned teacher can update this topic');
+            const { error } = await authClient.from('topic_progress').upsert({
+                topic_id: t.id,
+                teacher_id: CURRENT_USER.id,
+                status,
+                completed_at: completedAt,
+                resource_url: t.link || null,
+                notes: t.note || ''
+            }, { onConflict: 'topic_id,teacher_id' });
+            if (error) return toast('Could not update topic: ' + error.message);
+            if (status > 0) {
+                try {
+                    await recordActivity(c.id, status === 2 ? 'topic_completed' : 'topic_started', `${status===2?'completed':'started'} “${t.n}” · Grade ${c.grade} ${c.name}`)
+                } catch (activityError) {
+                    toast('Topic saved, but its activity entry failed')
+                }
+            }
+            await refreshWorkspace()
+        };
+        act.res = b => {
+            const t = T(b.dataset.id);
+            modal(dlg('Attach resources: ' + esc(t.n), `${L('Lecture slides or reference link')}<input id="rl" class="in mb-3" placeholder="https://" value="${esc(t.link||'')}">${L('Notes or lab log')}<textarea id="rn" rows="4" class="in mb-4" placeholder="What was covered, practicals done, homework set">${esc(t.note||'')}</textarea><button data-act="saveres" data-id="${b.dataset.id}" class="btn pri w-full justify-center">Save to topic</button>`))
+        };
+        act.saveres = async b => {
+            const t = T(b.dataset.id),
+                l = $('#rl').value.trim(),
+                c = cur();
+            if (l && !/^https?:\/\//i.test(l)) return toast('Enter a link that starts with http:// or https://');
+            if (S.role !== 'teacher' || c.teacher_id !== CURRENT_USER.id) return toast('Only the assigned teacher can update these resources');
+            const notes = $('#rn').value.trim(),
+                { error } = await authClient.from('topic_progress').upsert({
+                    topic_id: t.id,
+                    teacher_id: CURRENT_USER.id,
+                    status: t.s,
+                    completed_at: t.d || null,
+                    resource_url: l || null,
+                    notes
+                }, { onConflict: 'topic_id,teacher_id' });
+            if (error) return toast('Could not save resources: ' + error.message);
+            closeM();
+            toast('Resources saved');
+            await refreshWorkspace()
+        };
+        act.remind = async b => {
+            const c = S.courses.find(x => x.id === b.dataset.id);
+            const { error } = await authClient.from('course_reminders').insert({ course_id: c.id, sent_by: CURRENT_USER.id });
+            if (error) return toast('Could not send reminder: ' + error.message);
+            try {
+                await recordActivity(c.id, 'reminder_sent', `sent a pace reminder · Grade ${c.grade} ${c.name}`)
+            } catch (activityError) {
+                toast('Reminder saved, but its activity entry failed')
+            }
+            toast('Reminder recorded');
+            await refreshWorkspace()
+        };
+        act.ver = async b => {
+            const c = S.courses.find(x => x.id === b.dataset.c),
+                [u, h, i] = b.dataset.id.split('.'),
+                t = c.units[u].chs[h].tp[i];
+            if (S.role !== 'hod') return toast('Only HOD/Admin can verify topics');
+            const result = t.v ? await authClient.from('topic_verifications').delete().eq('topic_id', t.id) : await authClient.from('topic_verifications').insert({ topic_id: t.id, verified_by: CURRENT_USER.id });
+            if (result.error) return toast('Could not update verification: ' + result.error.message);
+            try {
+                await recordActivity(c.id, 'topic_verified', `${t.v?'removed verification from':'verified'} “${t.n}” · Grade ${c.grade} ${c.name}`)
+            } catch (activityError) {
+                toast('Verification saved, but its activity entry failed')
+            }
+            await refreshWorkspace();
+            toast(t.v ? 'Verification removed' : 'Topic verified')
+        };
+        act.addc = () => modal(dlg('Add subject', `<div class="grid grid-cols-2 gap-3 mb-3"><div class="col-span-2">${L('Subject name')}<input id="bn" class="in" placeholder="e.g. Economics"></div><div>${L('Grade')}<select id="bg" class="in"><option>11</option><option>12</option></select></div><div>${L('Faculty')}<select id="bf" class="in"><option>Science</option><option>Management</option></select></div><div class="col-span-2">${L('Assigned teacher user UUID')}<input id="bt" class="in" placeholder="Copy from Supabase Authentication → Users"></div><div>${L('Total teaching hours')}<input id="bh" type="number" min="4" value="60" class="in"></div><div>${L('Projected pace so far (%)')}<input id="bp" type="number" min="0" max="100" value="20" class="in"></div></div>${L('Units and chapters: one unit per line, chapters after a colon, separated by commas')}<textarea id="bu" rows="4" class="in mb-4" placeholder="Demand and Supply: Utility, Elasticity&#10;Market Structures: Perfect competition, Monopoly"></textarea><button data-act="mk" class="btn pri w-full justify-center">Create subject</button>`));
+        act.mk = async () => {
+            const name = $('#bn').value.trim(),
+                hours = Number($('#bh').value),
+                teacherId = $('#bt').value.trim(),
+                lines = $('#bu').value.split('\n').map(line => line.trim()).filter(Boolean),
+                units = lines.map(line => {
+                    const [unitName, ...chapterParts] = line.split(':'),
+                        chapterNames = chapterParts.join(':').split(',').map(value => value.trim()).filter(Boolean);
+                    return { name: unitName.trim(), chapters: chapterNames.length ? chapterNames : [unitName.trim()] }
+                }),
+                chapterCount = units.reduce((total, unit) => total + unit.chapters.length, 0);
+            if (!name || !units.length || !Number.isFinite(hours) || hours < 4) return toast('Enter a name, at least 4 hours and one unit');
+            if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(teacherId)) return toast('Enter a valid teacher user UUID');
+            const courseId = 'c' + crypto.randomUUID();
+            try {
+                const { error: courseError } = await authClient.from('courses').insert({
+                    id: courseId,
+                    name,
+                    grade: Number($('#bg').value),
+                    faculty: $('#bf').value,
+                    teacher_id: teacherId,
+                    pace: Math.min(100, Math.max(0, Number($('#bp').value) || 0)),
+                    created_by: CURRENT_USER.id
+                });
+                if (courseError) throw courseError;
+                let unitOrder = 0;
+                for (const unit of units) {
+                    const { data: unitRow, error: unitError } = await authClient.from('course_units').insert({ course_id: courseId, name: unit.name, sort_order: unitOrder++ }).select('id').single();
+                    if (unitError) throw unitError;
+                    for (let chapterOrder = 0; chapterOrder < unit.chapters.length; chapterOrder++) {
+                        const chapterHours = Math.round(hours / chapterCount * 100) / 100,
+                            { data: chapterRow, error: chapterError } = await authClient.from('chapters').insert({ unit_id: unitRow.id, title: unit.chapters[chapterOrder], teaching_hours: chapterHours, sort_order: chapterOrder }).select('id').single();
+                        if (chapterError) throw chapterError;
+                        const topicRows = ['Core concepts', 'Guided practice', 'Unit assessment'].map((title, sortOrder) => ({
+                            chapter_id: chapterRow.id,
+                            title,
+                            teaching_hours: chapterHours / 3,
+                            sort_order: sortOrder
+                        }));
+                        const { error: topicError } = await authClient.from('course_topics').insert(topicRows);
+                        if (topicError) throw topicError
+                    }
+                }
+            } catch (error) {
+                await authClient.from('courses').delete().eq('id', courseId);
+                return toast('Could not create subject: ' + error.message)
+            }
+            try {
+                await recordActivity(courseId, 'course_created', `added “${name}” to the course master`)
+            } catch (activityError) {
+                toast('Course created, but its activity entry failed')
+            }
+            closeM();
+            try {
+                await refreshWorkspace();
+                toast('Subject created')
+            } catch (error) {
+                toast('Subject created, but could not refresh the view')
+            }
+        };
+        act.rep = () => {
+            const cs = S.courses,
+                H = cs.reduce((a, c) => a + hrs(c), 0),
+                D = cs.reduce((a, c) => a + dn(c), 0),
+                completion = H ? Math.round(D / H * 100) : 0,
+                th = h => `<tr class="bg-zinc-100 text-left">${h.map(x=>`<th class="p-1.5">${x}</th>`).join('')}</tr>`;
+            const rt = cs.map(c => {
+                const ok = tps(c).filter(x => x.t.s === 2);
+                return `<tr class="border-t border-zinc-300"><td class="p-1.5">${lab(c)}</td><td class="p-1.5">${esc(c.teacher)}</td><td class="p-1.5">${Math.round(dn(c))}/${Math.round(hrs(c))} h</td><td class="p-1.5">${pct(c)}%</td><td class="p-1.5">${c.pace}%</td><td class="p-1.5">${ok.filter(x=>x.t.v).length}/${ok.length}</td><td class="p-1.5 ${late(c)?'text-red-600':'text-emerald-700'}">${late(c)?'Behind':'On track'}</td></tr>`
+            }).join('');
+            const ut = cs.flatMap(c => c.units.map(u => `<tr class="border-t border-zinc-300"><td class="p-1.5">${lab(c)}</td><td class="p-1.5">${esc(u.n)}</td><td class="p-1.5">${up(u)}%</td></tr>`)).join('');
+            modal(`<div class="bg-white text-zinc-900 rounded-xl p-6 sm:p-8 max-w-3xl w-full"><div class="text-center border-b-2 border-zinc-800 pb-3"><div class="text-xs tracking-widest text-zinc-500">OFFICIAL COLLEGE LETTERHEAD</div><div class="text-xl font-bold">Greenfield Higher Secondary School & College</div><div class="text-xs text-zinc-500">Office of the Principal · Faculties of Science and Management</div></div>
+ <h2 class="text-lg font-semibold mt-4">Board Audit Report: Syllabus Compliance</h2><p class="text-xs text-zinc-500 mb-3">Generated ${new Date().toLocaleString()} · Overall completion ${completion}% (${Math.round(D)} of ${Math.round(H)} teaching hours)</p>
+ <div class="overflow-x-auto"><table class="w-full text-xs border border-zinc-300">${th(['Subject','Teacher','Hours','Completed','Projected','Verified','Status'])}${rt}</table></div>
+ <div class="font-medium text-sm mt-4 mb-1">Unit-wise breakdown</div><div class="overflow-x-auto"><table class="w-full text-xs border border-zinc-300">${th(['Subject','Unit','Completion'])}${ut}</table></div>
+ <div class="grid grid-cols-3 gap-6 mt-10 text-xs text-center">${['Subject Teacher','Head of Department','Principal'].map(r=>`<div class="border-t border-zinc-800 pt-1">${r}<br><span class="text-zinc-500">Signature and date</span></div>`).join('')}</div>
+ <div class="flex gap-2 justify-end mt-6 no-print"><button data-act="print" class="btn pri">${ic('printer')} Print or save as PDF</button><button data-act="close" class="btn !border-zinc-300 !text-zinc-700">Close</button></div></div>`)
+        };
+        act.print = () => {
+            try {
+                window.print()
+            } catch (e) {
+                toast('Printing is not available in this view')
+            }
+        };
+        act.close = closeM;
+        act.reset = async () => {
+            try {
+                await refreshWorkspace();
+                toast('Data refreshed')
+            } catch (error) {
+                toast('Could not refresh data: ' + error.message)
+            }
+        };
+
+        document.addEventListener('click', async e => {
+            const authAction = e.target.closest('[data-auth-action]');
+            if (authAction) {
+                if (authAction.dataset.authAction === 'toggle') {
+                    AUTH_MODE = AUTH_MODE === 'signin' ? 'signup' : 'signin';
+                    renderAuth()
+                } else if (authAction.dataset.authAction === 'signout' && authClient) {
+                    await authClient.auth.signOut()
+                }
+                return
+            }
+            if (e.target.id === 'modal' || e.target.classList.contains('pop')) return closeM();
+            const b = e.target.closest('[data-act]');
+            if (b && act[b.dataset.act]) {
+                try {
+                    await act[b.dataset.act](b)
+                } catch (error) {
+                    toast('Action failed: ' + error.message)
+                }
+            }
+        });
+        document.addEventListener('submit', async e => {
+            if (e.target.id !== 'auth-form' || !authClient) return;
+            e.preventDefault();
+            const form = e.target,
+                email = form.elements.email.value.trim(),
+                password = form.elements.password.value,
+                submit = form.querySelector('[type="submit"]');
+            submit.disabled = true;
+            showAuthMessage(AUTH_MODE === 'signup' ? 'Creating your account…' : 'Signing in…');
+            try {
+                if (AUTH_MODE === 'signup') {
+                    const { data, error } = await authClient.auth.signUp({ email, password });
+                    if (error) throw error;
+                    if (data.session) await enterWorkspace(data.session);
+                    else showAuthMessage('Account created. Check your email to confirm it, then sign in.')
+                } else {
+                    const { data, error } = await authClient.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    await enterWorkspace(data.session)
+                }
+            } catch (error) {
+                showAuthMessage(error.message || 'Authentication failed. Please try again.', true)
+            } finally {
+                if (submit.isConnected) submit.disabled = false
+            }
+        });
+        document.addEventListener('change', e => {
+            const k = e.target.dataset.chg;
+            if (!k) return;
+            U[k] = e.target.value;
+            k === 'sel' ? render() : $('#tb').innerHTML = arows()
+        });
+        document.addEventListener('input', e => {
+            if (e.target.dataset.inp) {
+                U.q = e.target.value;
+                $('#tb').innerHTML = arows()
+            }
+        });
+        document.addEventListener('keydown', e => e.key === 'Escape' && closeM());
+        startAuth();
+    </script>
+</body>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</html>
