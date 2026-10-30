@@ -302,6 +302,10 @@
             background-color: #fffdf9
         }
 
+        #toast [class~="bg-zinc-800"] {
+            color: #34271e
+        }
+
         #modal [class~="bg-white"] {
             background-color: #fbf8f2
         }
@@ -623,7 +627,7 @@
         };
         const toast = m => {
             const d = document.createElement('div');
-            d.className = 'pop card !bg-zinc-800 px-4 py-2 text-sm mb-2';
+            d.className = 'pop card bg-zinc-800 px-4 py-2 text-sm mb-2';
             d.textContent = m;
             $('#toast').append(d);
             setTimeout(() => d.remove(), 2600)
@@ -965,18 +969,6 @@
         startAuth();
     </script>
 </body>
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
