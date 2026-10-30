@@ -259,6 +259,13 @@
             cursor: pointer
         }
 
+        .theme-toggle {
+            flex: 0 0 auto;
+            border-color: var(--bd);
+            background: rgba(255, 255, 255, .16);
+            color: inherit
+        }
+
         .auth-config {
             padding: .75rem;
             border: 1px solid var(--bd);
@@ -498,6 +505,204 @@
             color: var(--slate)
         }
 
+        body[data-theme="dark"] {
+            color-scheme: dark;
+            --bg: #211d18;
+            --card: rgba(44, 39, 33, .97);
+            --bd: #625544;
+            --ink: #f3eadc;
+            --muted: #c6b8a4;
+            --espresso: #a77c32;
+            --espresso-deep: #f3eadc;
+            --walnut: #d7b978;
+            --gold: #d6b66e;
+            --gold-light: #ecd493;
+            --berry: #e6a8b8;
+            --berry-soft: rgba(116, 61, 84, .32);
+            --slate: #afc8e3;
+            --slate-soft: rgba(75, 97, 126, .34);
+            background:
+                radial-gradient(820px 500px at 90% -12%, rgba(167, 124, 50, .14), transparent 68%),
+                radial-gradient(760px 520px at -12% 45%, rgba(116, 61, 84, .12), transparent 72%),
+                linear-gradient(135deg, #211d18, #151310);
+            color: var(--ink)
+        }
+
+        body[data-theme="dark"] .card {
+            background: linear-gradient(145deg, #332e27, var(--card));
+            border-color: var(--bd);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .28), 0 1px 3px rgba(0, 0, 0, .22)
+        }
+
+        body[data-theme="dark"] .btn {
+            border-color: var(--bd);
+            color: var(--ink)
+        }
+
+        body[data-theme="dark"] .btn:hover {
+            background: #40382e
+        }
+
+        body[data-theme="dark"] .pri,
+        body[data-theme="dark"] .pri:hover {
+            background: linear-gradient(135deg, #745039, #4a3525);
+            border-color: #b99553;
+            color: #fffdf8
+        }
+
+        body[data-theme="dark"] .in,
+        body[data-theme="dark"] select option {
+            background-color: #29251f;
+            color: var(--ink)
+        }
+
+        body[data-theme="dark"] .auth-panel,
+        body[data-theme="dark"] .status-panel {
+            background: linear-gradient(145deg, #332e27, #24211c);
+            border-color: #625544;
+            color: var(--ink);
+            box-shadow: 0 18px 56px rgba(0, 0, 0, .42), 0 0 36px rgba(167, 124, 50, .12)
+        }
+
+        body[data-theme="dark"] .auth-brand {
+            color: var(--ink)
+        }
+
+        body[data-theme="dark"] .auth-config {
+            background: #3a332a;
+            border-color: #625544;
+            color: var(--muted)
+        }
+
+        body[data-theme="dark"] #app > header {
+            background: linear-gradient(110deg, #171512, #252019 58%, #493722) !important;
+            border-bottom-color: #94743e;
+            color: var(--ink);
+            box-shadow: 0 5px 18px rgba(0, 0, 0, .4)
+        }
+
+        body[data-theme="dark"] #app > header .text-zinc-400,
+        body[data-theme="dark"] #app > header .text-zinc-500 {
+            color: #d0c3af
+        }
+
+        body[data-theme="dark"] #app .text-zinc-300,
+        body[data-theme="dark"] #app .text-zinc-400,
+        body[data-theme="dark"] #app .text-zinc-500,
+        body[data-theme="dark"] #modal [class~="text-zinc-500"] {
+            color: #c6b8a4
+        }
+
+        body[data-theme="dark"] #app .text-zinc-600 {
+            color: #b7aa97
+        }
+
+        body[data-theme="dark"] #app .text-red-400,
+        body[data-theme="dark"] #app [class~="text-red-400"] {
+            color: #f0adbc
+        }
+
+        body[data-theme="dark"] #app .text-emerald-400,
+        body[data-theme="dark"] #app [class~="text-emerald-400"] {
+            color: #b6cce3
+        }
+
+        body[data-theme="dark"] #app .text-amber-400 {
+            color: #ecd493
+        }
+
+        body[data-theme="dark"] #app [class~="bg-white/5"],
+        body[data-theme="dark"] #app [class~="bg-white/10"] {
+            background-color: rgba(255, 255, 255, .07)
+        }
+
+        body[data-theme="dark"] #app [class~="hover:bg-white/5"]:hover,
+        body[data-theme="dark"] #app [class~="hover:bg-white/10"]:hover {
+            background-color: rgba(255, 255, 255, .12)
+        }
+
+        body[data-theme="dark"] #app [class~="bg-indigo-500"] {
+            background: linear-gradient(135deg, #745039, #4a3525);
+            box-shadow: inset 0 -3px 0 #d6b66e, 0 4px 12px rgba(0, 0, 0, .3)
+        }
+
+        body[data-theme="dark"] #app [class~="bg-red-500/15"] {
+            background-color: rgba(116, 61, 84, .32)
+        }
+
+        body[data-theme="dark"] #app [class~="border-red-500/30"] {
+            border-color: #80515e
+        }
+
+        body[data-theme="dark"] #app [class~="bg-emerald-500/15"] {
+            background-color: rgba(75, 97, 126, .34)
+        }
+
+        body[data-theme="dark"] #app [class~="border-emerald-500/30"] {
+            border-color: #50647b
+        }
+
+        body[data-theme="dark"] #app [class~="bg-emerald-400"] {
+            background-color: var(--slate)
+        }
+
+        body[data-theme="dark"] #app [class~="bg-white/70"] {
+            background-color: rgba(255, 255, 255, .58)
+        }
+
+        body[data-theme="dark"] #app [class~="border-white/5"],
+        body[data-theme="dark"] #app [class~="border-white/10"] {
+            border-color: rgba(255, 255, 255, .14)
+        }
+
+        body[data-theme="dark"] .trk {
+            background: #4a4237
+        }
+
+        body[data-theme="dark"] #app svg circle[stroke="#d5c6ad"] {
+            stroke: #4a4237
+        }
+
+        body[data-theme="dark"] #app svg text[fill="#3a281e"] {
+            fill: #f3eadc
+        }
+
+        body[data-theme="dark"] #modal [class~="bg-zinc-900"],
+        body[data-theme="dark"] #toast [class~="bg-zinc-800"] {
+            background-color: #332e27;
+            color: var(--ink);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, .42)
+        }
+
+        body[data-theme="dark"] #modal [class~="bg-white"] {
+            background-color: #29251f
+        }
+
+        body[data-theme="dark"] #modal [class~="text-zinc-900"] {
+            color: var(--ink)
+        }
+
+        body[data-theme="dark"] #modal [class~="border-zinc-800"] {
+            border-color: #625544
+        }
+
+        body[data-theme="dark"] #modal [class~="bg-zinc-100"],
+        body[data-theme="dark"] #modal [class~="border-zinc-300"] th {
+            background-color: #3a332a
+        }
+
+        body[data-theme="dark"] #modal [class~="border-zinc-300"] {
+            border-color: #625544
+        }
+
+        body[data-theme="dark"] #modal [class~="text-red-600"] {
+            color: #f0adbc
+        }
+
+        body[data-theme="dark"] #modal [class~="text-emerald-700"] {
+            color: #b6cce3
+        }
+
         @media(prefers-reduced-motion:reduce) {
             * {
                 animation: none !important;
@@ -580,7 +785,9 @@
             ACTIVE_USER_ID = null,
             CURRENT_USER = null,
             CURRENT_SESSION = null,
-            AUTH_MODE = 'signin';
+            AUTH_MODE = 'signin',
+            THEME_STORAGE_KEY = 'syllatracker-theme';
+        let THEME = 'light';
         const U = {
                 g: 0,
                 f: 'All',
@@ -629,6 +836,21 @@
             };
             const art = `<svg class="auth-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${artGroup('float-a', 230, 285, 65, 55, 'fill="none" stroke="#745039" stroke-width="2"><path d="M92 256c42-94 141-137 229-100s124 142 83 224-139 115-226 75" opacity=".48"/><path d="M111 264c39-76 119-110 191-80s100 112 66 179-113 94-185 62" opacity=".3"/><circle cx="298" cy="199" r="6" fill="#a77c32" stroke="none"/><circle cx="153" cy="422" r="4" fill="#743d54" stroke="none"/>')}${artGroup('float-b', 1220, 270, 55, 55, 'fill="none" stroke="#743d54" stroke-width="2"><path d="M1132 163c58-41 136-27 177 31s27 136-31 177-136 27-177-31" opacity=".45"/><path d="M1159 181c44-31 103-21 134 23s21 103-23 134-103 21-134-23" opacity=".3"/><path d="m1305 226 10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ecd493" fill-opacity=".72" stroke="#a77c32"/><circle cx="1114" cy="390" r="5" fill="#4b617e" stroke="none"/>')}${artGroup('spin', 1150, 700, 70, 65, 'fill="none" stroke="#4b617e" stroke-width="2"><circle cx="1150" cy="700" r="95" stroke-dasharray="2 13" opacity=".55"/><circle cx="1150" cy="700" r="71" stroke-dasharray="72 18 8 18" opacity=".36"/><path d="m1219 632 18-18m-175 170-18 18" stroke-linecap="round" opacity=".62"/>')}${artGroup('float-a', 400, 700, 65, 55, 'fill="none" stroke="#a77c32" stroke-width="2"><path d="M245 690c35-30 70-30 105 0s70 30 105 0 70-30 105 0" opacity=".48"/><path d="M275 724c30-25 60-25 90 0s60 25 90 0 60-25 90 0" opacity=".3"/><circle cx="268" cy="638" r="5" fill="#743d54" stroke="none"/><circle cx="583" cy="763" r="4" fill="#4b617e" stroke="none"/>')}</svg>`;
             $('#app').innerHTML = `<main class="auth-layout">${art}<section class="auth-panel"><div class="auth-brand mb-8"><img class="auth-mark" src="best.png" alt=""><span class="brand-name">syllatracker</span></div><h1 class="text-2xl font-semibold mb-2">${signup?'Create your account':'Welcome back'}</h1><p class="text-sm text-zinc-500 mb-6">${signup?'Sign up with your school email to request access.':'Sign in to continue to your syllabus workspace.'}</p>${configMessage?`<div class="auth-config mb-4">${esc(configMessage)}</div>`:''}<form id="auth-form" class="grid gap-3"><label class="text-sm font-medium" for="auth-email">Email</label><input class="in" id="auth-email" name="email" type="email" autocomplete="email" required><label class="text-sm font-medium" for="auth-password">Password</label><input class="in" id="auth-password" name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="8" required><div id="auth-message" class="auth-message ${isError?'error':''}" role="status" aria-live="polite">${esc(message)}</div><button class="btn pri w-full justify-center" type="submit" ${authClient?'':'disabled'}>${signup?'Create account':'Sign in'}</button></form><div class="mt-5 text-sm text-center">${signup?'Already have an account?':'New to syllatracker?'} <button class="auth-switch" type="button" data-auth-action="toggle">${signup?'Sign in':'Create account'}</button></div>${sessionUser?`<button class="btn w-full justify-center mt-4" type="button" data-auth-action="signout">${ic('log-out')} Sign out</button>`:''}<p class="text-xs text-zinc-500 mt-6">Your role must be assigned by an administrator before you can access the workspace.</p></section></main>`;
+            const panel = $('#app .auth-panel'),
+                [authDescription, authFootnote] = panel.querySelectorAll('p');
+            panel.querySelector('.auth-brand').insertAdjacentHTML('beforeend', themeToggle());
+            panel.querySelector('h1').textContent = signup ? 'Request access' : 'Welcome back';
+            authDescription.textContent = signup ? 'Create an account with your school email to request access to Syllatracker.' : 'Sign in to continue to your syllabus workspace.';
+            authFootnote.textContent = signup ? 'Need help with approval? Contact your school Syllatracker administrator.' : 'New accounts need approval from your school administrator.';
+            panel.querySelector('[data-auth-action="toggle"]').textContent = signup ? 'Sign in' : 'Request access';
+            panel.querySelector('#auth-form [type="submit"]').textContent = signup ? 'Create account & request access' : 'Sign in';
+            if (signup) {
+                const requestSteps = document.createElement('div');
+                requestSteps.className = 'auth-config mb-4';
+                requestSteps.setAttribute('role', 'note');
+                requestSteps.textContent = 'After submitting, confirm your email, then contact your school administrator to approve your account and assign your role.';
+                authDescription.after(requestSteps)
+            }
             window.lucide && lucide.createIcons()
         }
 
@@ -734,7 +956,7 @@
                 const { data: profile, error } = await authClient.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
                 if (error) throw error;
                 if (!profile || !NAV[profile.role]) {
-                    renderAuth('Your account is active, but an administrator must assign Teacher, HOD/Admin, or Principal access.', session.user);
+                    renderAuth('Your access request is received. A school administrator must approve your account and assign a role before you can access the workspace.', session.user);
                     return
                 }
                 renderWorkspaceStatus('Loading your courses and syllabus data…');
@@ -810,6 +1032,33 @@
             d.textContent = m;
             $('#toast').append(d);
             setTimeout(() => d.remove(), 2600)
+        };
+        const themeToggle = () => `<button data-auth-action="theme" class="btn theme-toggle ml-auto" type="button" aria-label="Switch to ${THEME === 'dark' ? 'light' : 'dark'} mode" title="Switch to ${THEME === 'dark' ? 'light' : 'dark'} mode">${ic(THEME === 'dark' ? 'sun' : 'moon')}</button>`;
+        const syncThemeToggles = () => {
+            document.querySelectorAll('[data-auth-action="theme"]').forEach(button => {
+                button.outerHTML = themeToggle()
+            });
+            window.lucide && lucide.createIcons()
+        };
+        const initializeTheme = () => {
+            try {
+                const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+                if (savedTheme === 'light' || savedTheme === 'dark') THEME = savedTheme
+            } catch (error) {
+                console.error('Could not load the saved theme preference.', error)
+            }
+            document.body.dataset.theme = THEME
+        };
+        const toggleTheme = () => {
+            THEME = THEME === 'dark' ? 'light' : 'dark';
+            document.body.dataset.theme = THEME;
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, THEME)
+            } catch (error) {
+                console.error('Could not save the theme preference.', error);
+                toast('Theme changed for this session, but your preference could not be saved.')
+            }
+            syncThemeToggles()
         };
         const seg = (k, vs) => vs.map(v => `<button data-act="flt" data-k="${k}" data-v="${v}" class="px-3 py-1 rounded-lg text-xs ${U[k]===v?'bg-indigo-500 text-white':'text-zinc-400 hover:text-white'}">${typeof v==='number'?(v?'Grade '+v:'All'):v}</button>`).join('');
 
@@ -888,7 +1137,7 @@
                 fresh = sig !== last,
                 old = fresh ? [] : A().map(e => e.style.width || e.style.strokeDashoffset);
             last = sig;
-            $('#app').innerHTML = `<header class="sticky top-0 z-30 backdrop-blur bg-[#09090b]/80 border-b border-white/10"><div class="flex flex-wrap items-center gap-3 px-4 py-3"><div class="flex items-center gap-1 font-semibold"><img class="w-7 h-7 rounded-lg object-cover object-center" src="best.png" alt=""><span class="brand-name">syllatracker</span></div><div class="flex items-center gap-3 ml-auto"><span class="hidden sm:inline text-sm text-zinc-400">${esc(CURRENT_USER?.email || '')}</span><button data-auth-action="signout" class="btn">${ic('log-out')} Sign out</button></div><button data-act="rep" class="btn w-full sm:w-auto">${ic('file-text')} Generate Board Audit Report</button></div></header>
+            $('#app').innerHTML = `<header class="sticky top-0 z-30 backdrop-blur bg-[#09090b]/80 border-b border-white/10"><div class="flex flex-wrap items-center gap-3 px-4 py-3"><div class="flex items-center gap-1 font-semibold"><img class="w-7 h-7 rounded-lg object-cover object-center" src="best.png" alt=""><span class="brand-name">syllatracker</span></div><div class="flex items-center gap-3 ml-auto"><span class="hidden sm:inline text-sm text-zinc-400">${esc(CURRENT_USER?.email || '')}</span>${themeToggle()}<button data-auth-action="signout" class="btn">${ic('log-out')} Sign out</button></div><button data-act="rep" class="btn w-full sm:w-auto">${ic('file-text')} Generate Board Audit Report</button></div></header>
  <div class="md:flex max-w-7xl mx-auto"><nav class="flex md:flex-col gap-1 p-3 overflow-x-auto md:w-52 shrink-0" aria-label="Workspace sections">${nav.map(n=>`<button data-act="tab" data-v="${n[0]}" aria-current="${S.tab===n[0]?'page':'false'}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm whitespace-nowrap ${S.tab===n[0]?'bg-indigo-500 text-white font-semibold shadow-sm':'text-zinc-400 hover:bg-white/5'}">${ic(n[2])}${n[1]}</button>`).join('')}<button data-act="reset" class="btn md:mt-auto !text-xs text-zinc-500 whitespace-nowrap">${ic('refresh-cw')} Refresh data</button></nav>
  <main class="flex-1 min-w-0 p-3 md:p-5 ${fresh?'fade':''}"><h1 class="text-xl font-semibold mb-4">${nav.find(n=>n[0]===S.tab)[1]} <span class="text-sm font-normal text-zinc-500">${ROLE[S.role]} view</span></h1>${V[S.tab]()}</main></div>`;
             A().forEach((e, i) => {
@@ -1125,7 +1374,9 @@
         document.addEventListener('click', async e => {
             const authAction = e.target.closest('[data-auth-action]');
             if (authAction) {
-                if (authAction.dataset.authAction === 'toggle') {
+                if (authAction.dataset.authAction === 'theme') {
+                    toggleTheme()
+                } else if (authAction.dataset.authAction === 'toggle') {
                     AUTH_MODE = AUTH_MODE === 'signin' ? 'signup' : 'signin';
                     renderAuth()
                 } else if (authAction.dataset.authAction === 'retry' && CURRENT_SESSION) {
@@ -1159,7 +1410,7 @@
                     const { data, error } = await authClient.auth.signUp({ email, password });
                     if (error) throw error;
                     if (data.session) await enterWorkspace(data.session);
-                    else showAuthMessage('Account created. Check your email to confirm it, then sign in.')
+                    else showAuthMessage('Account created. Confirm your email, then contact your school administrator for access approval.')
                 } else {
                     const { data, error } = await authClient.auth.signInWithPassword({ email, password });
                     if (error) throw error;
@@ -1185,6 +1436,7 @@
             }
         });
         document.addEventListener('keydown', e => e.key === 'Escape' && closeM());
+        initializeTheme();
         startAuth();
     </script>
 </body>
