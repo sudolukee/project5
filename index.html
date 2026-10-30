@@ -473,7 +473,7 @@
         }
 
         async function loadUserState(userId, role) {
-            const courses = await queryRows('courses', q => q.select('id,name,grade,faculty,teacher_id,pace').order('created_at'));
+            const courses = await queryRows('courses', q => q.select('id,name,grade,faculty,teacher_id,teacher_name,pace').order('created_at'));
             const courseIds = courses.map(c => c.id);
             const units = courseIds.length ? await queryRows('course_units', q => q.select('id,course_id,name,sort_order').in('course_id', courseIds).order('sort_order')) : [];
             const unitIds = units.map(u => u.id);
@@ -535,6 +535,7 @@
                 grade: row.grade,
                 fac: row.faculty,
                 teacher_id: row.teacher_id,
+                teacher_name: row.teacher_name || '',
                 teacher: row.teacher_id === userId ? CURRENT_USER.email : 'Teacher ' + row.teacher_id.slice(0, 8),
                 pace: row.pace,
                 units: unitsByCourse.get(row.id) || []
@@ -683,7 +684,7 @@
             const lt = S.courses.filter(late);
             return `<div class="flex flex-wrap gap-2 justify-between items-center mb-3"><div class="font-medium">Alert engine <span class="text-xs text-zinc-500 ml-1">Flags subjects more than 15% behind projected pace</span></div><button data-act="addc" class="btn pri">${ic('plus')} Add subject</button></div>
  ${lt.length?lt.map(c=>`<div class="card p-4 mb-3 !border-red-500/30 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[200px]"><div class="font-medium flex flex-wrap gap-2 items-center">${lab(c)} ${tag(c)}</div><div class="text-xs text-zinc-400 mt-1">${esc(c.teacher)}: ${pct(c)}% complete vs ${c.pace}% projected</div></div><button data-act="remind" data-id="${c.id}" class="btn ${S.rem[c.id]?'':'pri'}">${ic('send')} ${S.rem[c.id]?'Reminded '+ago(S.rem[c.id]):'Send reminder'}</button></div>`).join(''):'<div class="card p-4 mb-3 text-sm text-emerald-400">All subjects are within 15% of projected pace.</div>'}
- <div class="font-medium mt-6 mb-3">Course master</div><div class="card overflow-x-auto">${tbl(['Subject','Teacher','Faculty','Hours','Progress','Pace','Status'],S.courses.map(c=>`<tr class="border-t border-white/5"><td class="p-3 whitespace-nowrap">${lab(c)}</td><td class="p-3 whitespace-nowrap">${esc(c.teacher)}</td><td class="p-3">${c.fac}</td><td class="p-3">${Math.round(hrs(c))} h</td><td class="p-3 min-w-[120px]">${bar(pct(c))}<span class="text-xs text-zinc-400">${pct(c)}%</span></td><td class="p-3">${c.pace}%</td><td class="p-3">${tag(c)}</td></tr>`).join(''))}</div>`
+ <div class="font-medium mt-6 mb-3">Course master</div><div class="card overflow-x-auto">${tbl(['Subject','Teacher','Faculty','Hours','Progress','Pace','Status',''],S.courses.map(c=>`<tr class="border-t border-white/5"><td class="p-3 whitespace-nowrap">${lab(c)}</td><td class="p-3 whitespace-nowrap">${esc(c.teacher_name||'Name not set')}</td><td class="p-3">${c.fac}</td><td class="p-3">${Math.round(hrs(c))} h</td><td class="p-3 min-w-[120px]">${bar(pct(c))}<span class="text-xs text-zinc-400">${pct(c)}%</span></td><td class="p-3">${c.pace}%</td><td class="p-3">${tag(c)}</td><td class="p-3"><button data-act="teachername" data-id="${c.id}" class="btn whitespace-nowrap">${c.teacher_name?'Edit name':'Set name'}</button></td></tr>`).join(''))}</div>`
         };
 
         const arows = () => {
@@ -810,9 +811,25 @@
             await refreshWorkspace();
             toast(t.v ? 'Verification removed' : 'Topic verified')
         };
-        act.addc = () => modal(dlg('Add subject', `<div class="grid grid-cols-2 gap-3 mb-3"><div class="col-span-2">${L('Subject name')}<input id="bn" class="in" placeholder="e.g. Economics"></div><div>${L('Grade')}<select id="bg" class="in"><option>11</option><option>12</option></select></div><div>${L('Faculty')}<select id="bf" class="in"><option>Science</option><option>Management</option></select></div><div class="col-span-2">${L('Assigned teacher user UUID')}<input id="bt" class="in" placeholder="Copy from Supabase Authentication → Users"></div><div>${L('Total teaching hours')}<input id="bh" type="number" min="4" value="60" class="in"></div><div>${L('Projected pace so far (%)')}<input id="bp" type="number" min="0" max="100" value="20" class="in"></div></div>${L('Units and chapters: one unit per line, chapters after a colon, separated by commas')}<textarea id="bu" rows="4" class="in mb-4" placeholder="Demand and Supply: Utility, Elasticity&#10;Market Structures: Perfect competition, Monopoly"></textarea><button data-act="mk" class="btn pri w-full justify-center">Create subject</button>`));
+        act.addc = () => modal(dlg('Add subject', `<div class="grid grid-cols-2 gap-3 mb-3"><div class="col-span-2">${L('Subject name')}<input id="bn" class="in" placeholder="e.g. Economics"></div><div>${L('Grade')}<select id="bg" class="in"><option>11</option><option>12</option></select></div><div>${L('Faculty')}<select id="bf" class="in"><option>Science</option><option>Management</option></select></div><div class="col-span-2">${L('Assigned teacher name')}<input id="btnm" class="in" placeholder="Teacher’s full name" required></div><div class="col-span-2">${L('Assigned teacher user UUID')}<input id="bt" class="in" placeholder="Copy from Supabase Authentication → Users"></div><div>${L('Total teaching hours')}<input id="bh" type="number" min="4" value="60" class="in"></div><div>${L('Projected pace so far (%)')}<input id="bp" type="number" min="0" max="100" value="20" class="in"></div></div>${L('Units and chapters: one unit per line, chapters after a colon, separated by commas')}<textarea id="bu" rows="4" class="in mb-4" placeholder="Demand and Supply: Utility, Elasticity&#10;Market Structures: Perfect competition, Monopoly"></textarea><button data-act="mk" class="btn pri w-full justify-center">Create subject</button>`));
+        act.teachername = b => {
+            const c = S.courses.find(course => course.id === b.dataset.id);
+            if (!c) return toast('Could not find this subject');
+            modal(dlg('Set teacher name', `${L('Assigned teacher name')}<input id="etn" class="in mb-4" value="${esc(c.teacher_name)}" placeholder="Teacher’s full name"><button data-act="saveteacher" data-id="${c.id}" class="btn pri w-full justify-center">Save teacher name</button>`))
+        };
+        act.saveteacher = async b => {
+            if (S.role !== 'hod') return toast('Only HOD/Admin can update teacher names');
+            const teacherName = $('#etn').value.trim();
+            if (!teacherName) return toast('Enter the teacher’s name');
+            const { error } = await authClient.from('courses').update({ teacher_name: teacherName }).eq('id', b.dataset.id);
+            if (error) return toast('Could not save teacher name: ' + error.message);
+            closeM();
+            await refreshWorkspace();
+            toast('Teacher name saved')
+        };
         act.mk = async () => {
             const name = $('#bn').value.trim(),
+                teacherName = $('#btnm').value.trim(),
                 hours = Number($('#bh').value),
                 teacherId = $('#bt').value.trim(),
                 lines = $('#bu').value.split('\n').map(line => line.trim()).filter(Boolean),
@@ -822,7 +839,7 @@
                     return { name: unitName.trim(), chapters: chapterNames.length ? chapterNames : [unitName.trim()] }
                 }),
                 chapterCount = units.reduce((total, unit) => total + unit.chapters.length, 0);
-            if (!name || !units.length || !Number.isFinite(hours) || hours < 4) return toast('Enter a name, at least 4 hours and one unit');
+            if (!name || !teacherName || !units.length || !Number.isFinite(hours) || hours < 4) return toast('Enter a subject name, teacher name, at least 4 hours and one unit');
             if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(teacherId)) return toast('Enter a valid teacher user UUID');
             const courseId = 'c' + crypto.randomUUID();
             try {
@@ -832,6 +849,7 @@
                     grade: Number($('#bg').value),
                     faculty: $('#bf').value,
                     teacher_id: teacherId,
+                    teacher_name: teacherName,
                     pace: Math.min(100, Math.max(0, Number($('#bp').value) || 0)),
                     created_by: CURRENT_USER.id
                 });
@@ -879,10 +897,10 @@
                 th = h => `<tr class="bg-zinc-100 text-left">${h.map(x=>`<th class="p-1.5">${x}</th>`).join('')}</tr>`;
             const rt = cs.map(c => {
                 const ok = tps(c).filter(x => x.t.s === 2);
-                return `<tr class="border-t border-zinc-300"><td class="p-1.5">${lab(c)}</td><td class="p-1.5">${esc(c.teacher)}</td><td class="p-1.5">${Math.round(dn(c))}/${Math.round(hrs(c))} h</td><td class="p-1.5">${pct(c)}%</td><td class="p-1.5">${c.pace}%</td><td class="p-1.5">${ok.filter(x=>x.t.v).length}/${ok.length}</td><td class="p-1.5 ${late(c)?'text-red-600':'text-emerald-700'}">${late(c)?'Behind':'On track'}</td></tr>`
+                return `<tr class="border-t border-zinc-300"><td class="p-1.5">${lab(c)}</td><td class="p-1.5">${esc(c.teacher_name||'Name not set')}</td><td class="p-1.5">${Math.round(dn(c))}/${Math.round(hrs(c))} h</td><td class="p-1.5">${pct(c)}%</td><td class="p-1.5">${c.pace}%</td><td class="p-1.5">${ok.filter(x=>x.t.v).length}/${ok.length}</td><td class="p-1.5 ${late(c)?'text-red-600':'text-emerald-700'}">${late(c)?'Behind':'On track'}</td></tr>`
             }).join('');
             const ut = cs.flatMap(c => c.units.map(u => `<tr class="border-t border-zinc-300"><td class="p-1.5">${lab(c)}</td><td class="p-1.5">${esc(u.n)}</td><td class="p-1.5">${up(u)}%</td></tr>`)).join('');
-            modal(`<div class="bg-white text-zinc-900 rounded-xl p-6 sm:p-8 max-w-3xl w-full"><div class="text-center border-b-2 border-zinc-800 pb-3"><div class="text-xs tracking-widest text-zinc-500">OFFICIAL COLLEGE LETTERHEAD</div><div class="text-xl font-bold">Greenfield Higher Secondary School & College</div><div class="text-xs text-zinc-500">Office of the Principal · Faculties of Science and Management</div></div>
+            modal(`<div class="bg-white text-zinc-900 rounded-xl p-6 sm:p-8 max-w-3xl w-full"><div class="text-center border-b-2 border-zinc-800 pb-3"><div class="text-xs tracking-widest text-zinc-500">OFFICIAL COLLEGE LETTERHEAD</div><div class="text-xl font-bold">New Horizon Institute</div><div class="text-xs text-zinc-500">Office of the Principal · Faculties of Science and Management</div></div>
  <h2 class="text-lg font-semibold mt-4">Board Audit Report: Syllabus Compliance</h2><p class="text-xs text-zinc-500 mb-3">Generated ${new Date().toLocaleString()} · Overall completion ${completion}% (${Math.round(D)} of ${Math.round(H)} teaching hours)</p>
  <div class="overflow-x-auto"><table class="w-full text-xs border border-zinc-300">${th(['Subject','Teacher','Hours','Completed','Projected','Verified','Status'])}${rt}</table></div>
  <div class="font-medium text-sm mt-4 mb-1">Unit-wise breakdown</div><div class="overflow-x-auto"><table class="w-full text-xs border border-zinc-300">${th(['Subject','Unit','Completion'])}${ut}</table></div>
