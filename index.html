@@ -5,15 +5,26 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>syllatracker</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/lucide@1.64.0"></script>
     <style>
         :root {
-            --bg: #f3eee6;
-            --card: rgba(255, 253, 249, .88);
-            --bd: #dfd4c6;
+            --bg: #c5ad8b;
+            --card: rgba(241, 226, 199, .97);
+            --bd: #a98d69;
+            --ink: #30241d;
+            --muted: #59483b;
+            --espresso: #3a281e;
+            --espresso-deep: #241811;
+            --walnut: #745039;
+            --gold: #a77c32;
+            --gold-light: #ecd493;
+            --berry: #743d54;
+            --berry-soft: #ead9df;
+            --slate: #4b617e;
+            --slate-soft: #dce2e9;
             color-scheme: light;
             box-sizing: border-box;
             padding-top: env(safe-area-inset-top, 0px);
@@ -30,16 +41,30 @@
         }
 
         body {
-            background: radial-gradient(900px 420px at 85% -10%, rgba(173, 139, 103, .16), transparent), linear-gradient(135deg, #f7f3ed, #eee5d9);
-            color: #34271e;
-            font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif
+            background:
+                radial-gradient(820px 500px at 90% -12%, rgba(167, 124, 50, .32), transparent 68%),
+                radial-gradient(760px 520px at -12% 45%, rgba(58, 40, 30, .2), transparent 72%),
+                linear-gradient(135deg, #d1bd9e, #b49b78);
+            color: var(--ink);
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif
+        }
+
+        h1,
+        h2,
+        .auth-brand {
+            font-family: "Fraunces", Georgia, serif
+        }
+
+        h1,
+        h2 {
+            letter-spacing: -.025em
         }
 
         .card {
-            background: var(--card);
+            background: linear-gradient(145deg, rgba(247, 239, 222, .98), var(--card));
             border: 1px solid var(--bd);
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(67, 45, 28, .045)
+            border-radius: 12px;
+            box-shadow: 0 8px 22px rgba(58, 40, 30, .14), 0 1px 3px rgba(58, 40, 30, .1)
         }
 
         .btn {
@@ -55,32 +80,35 @@
         }
 
         .btn:hover {
-            background: #eee5d9
+
+            background: #e3d4bb
         }
 
         .pri {
-            background: #6b4932;
-            border-color: transparent;
-            color: #fff
+            background: var(--espresso);
+            border-color: #c49a4e;
+            color: #fffdf8;
+            box-shadow: 0 2px 8px rgba(36, 24, 17, .24)
         }
 
         .pri:hover {
-            background: #503522
+            background: var(--espresso-deep)
         }
 
         .in {
             width: 100%;
-            background: rgba(255, 253, 249, .9);
+            background: #f3e8d4;
             border: 1px solid var(--bd);
             border-radius: 9px;
             padding: .5rem .7rem;
             font-size: 13px;
-            color: #34271e
+            color: var(--ink)
         }
 
         .in:focus {
-            border-color: #9a7656;
-            outline: 0
+            border-color: var(--gold);
+            outline: 2px solid rgba(167, 124, 50, .28);
+            outline-offset: 1px
         }
 
         .auth-layout {
@@ -93,66 +121,65 @@
         .auth-panel {
             width: min(100%, 420px);
             padding: 2rem;
-            background: rgba(255, 253, 249, .94);
-            border: 1px solid #dfd4c6;
-            border-radius: 10px;
-            box-shadow: 0 16px 48px rgba(67, 45, 28, .1)
+            background: linear-gradient(145deg, #f2e3c6, #dfc7a2);
+            border: 1px solid #c49a4e;
+            border-radius: 14px;
+            box-shadow: 0 18px 56px rgba(36, 24, 17, .2)
         }
 
         .auth-brand {
             display: flex;
             align-items: center;
             gap: .65rem;
-            color: #4b3527;
+            color: var(--espresso-deep);
             font-weight: 700
         }
 
         .auth-mark {
             width: 2rem;
             height: 2rem;
-            display: grid;
-            place-items: center;
+            object-fit: cover;
+            object-position: center;
             border-radius: 8px;
-            background: #6b4932;
-            color: #fffdf9
+            box-shadow: 0 2px 8px rgba(36, 24, 17, .28)
         }
 
         .auth-message {
             min-height: 1.25rem;
-            color: #805c3d;
+            color: var(--walnut);
             font-size: 13px
         }
 
         .auth-message.error {
-            color: #a34f3c
+            color: var(--berry)
         }
 
         .auth-switch {
             border: 0;
             background: transparent;
-            color: #6b4932;
+            color: var(--walnut);
             text-decoration: underline;
             cursor: pointer
         }
 
         .auth-config {
             padding: .75rem;
-            border: 1px solid #dfd4c6;
+            border: 1px solid var(--bd);
             border-radius: 8px;
-            background: #f3eee6;
-            color: #756456;
+            background: #e3d6c1;
+            color: var(--muted);
             font-size: 12px
         }
 
         select option {
-            background: #fffdf9;
-            color: #34271e
+            background: #f3e8d4;
+            color: var(--ink)
         }
 
         .trk {
             height: 8px;
             border-radius: 9px;
-            background: #e6ddd1;
+            background: #d5c6ad;
             overflow: hidden;
             position: relative
         }
@@ -160,7 +187,7 @@
         .bar {
             height: 100%;
             border-radius: 9px;
-            background: linear-gradient(90deg, #735238, #b08a61);
+            background: linear-gradient(90deg, var(--espresso), #c39a4e);
             transition: width .9s cubic-bezier(.2, .8, .2, 1)
         }
 
@@ -178,168 +205,171 @@
 
         button:focus-visible,
         a:focus-visible {
-            outline: 2px solid #9a7656;
+            outline: 2px solid #d5b66e;
             outline-offset: 2px
         }
 
         #app {
-            color: #34271e
+            color: var(--ink)
         }
 
         #app > header {
-            background-color: #4b3527 !important;
-            border-bottom-color: #806247;
-            color: #fbf5eb;
-            box-shadow: 0 3px 12px rgba(48, 31, 19, .16)
+            background: linear-gradient(110deg, #241811, #3a281e 58%, #745039) !important;
+            border-bottom: 2px solid #c49a4e;
+            color: #fffdf8;
+            box-shadow: 0 5px 18px rgba(36, 24, 17, .28)
         }
 
         #app > header .text-zinc-400,
         #app > header .text-zinc-500 {
-            color: #e0d1bf
+            color: #e9dec9
         }
 
         #app > header [class~="bg-white/5"] {
-            background-color: rgba(255, 253, 249, .12)
+            background-color: rgba(236, 212, 147, .16);
+            border: 1px solid rgba(236, 212, 147, .4)
         }
 
         #app > header [class~="bg-indigo-500"] {
-            background-color: #ead9c5;
-            color: #4b3527
+            background-color: var(--gold-light);
+            color: var(--espresso-deep)
         }
 
         #app .text-zinc-300,
         #app .text-zinc-400,
         #app .text-zinc-500 {
-            color: #756456
+            color: var(--muted)
         }
 
         #app .text-zinc-600 {
-            color: #948474
+            color: #65564c
         }
 
         #app .text-white {
-            color: #fffdf9
+            color: #fffdf8
         }
 
         #app .text-indigo-400 {
-            color: #805c3d
+            color: var(--walnut)
         }
 
         #app .text-red-400 {
-            color: #a34f3c
+            color: var(--berry)
         }
 
         #app .text-emerald-400 {
-            color: #58704f
+            color: var(--slate)
         }
 
         #app .text-amber-400 {
-            color: #916738
+            color: #76551f
         }
 
         #app [class~="bg-white/5"],
         #app [class~="bg-white/10"] {
-            background-color: rgba(107, 73, 50, .07)
+            background-color: rgba(116, 80, 57, .1)
         }
 
         #app [class~="hover:bg-white/5"]:hover,
         #app [class~="hover:bg-white/10"]:hover {
-            background-color: rgba(107, 73, 50, .1)
+            background-color: rgba(116, 80, 57, .17)
         }
 
         #app [class~="bg-indigo-500"] {
-            background-color: #6b4932
+            background: linear-gradient(135deg, var(--walnut), var(--espresso));
+            box-shadow: inset 0 -3px 0 #d6b66e, 0 4px 12px rgba(36, 24, 17, .2)
         }
 
         #app [class~="from-indigo-500"] {
-            --tw-gradient-from: #9c7958 var(--tw-gradient-from-position);
-            --tw-gradient-to: rgb(156 121 88 / 0%) var(--tw-gradient-to-position)
+            --tw-gradient-from: #d2ae66 var(--tw-gradient-from-position);
+            --tw-gradient-to: rgb(210 174 102 / 0%) var(--tw-gradient-to-position)
         }
 
         #app [class~="to-violet-500"] {
-            --tw-gradient-to: #5d4030 var(--tw-gradient-to-position)
+            --tw-gradient-to: var(--espresso-deep) var(--tw-gradient-to-position)
         }
 
         #app [class~="bg-red-500/15"] {
-            background-color: #f4e3dc
+            background-color: var(--berry-soft)
         }
 
         #app [class~="text-red-400"] {
-            color: #a34f3c
+            color: var(--berry)
         }
 
         #app [class~="border-red-500/30"] {
-            border-color: #d7aa9b
+            border-color: #cfabb5
         }
 
         #app [class~="bg-emerald-500/15"] {
-            background-color: #e7eddf
+            background-color: var(--slate-soft)
         }
 
         #app [class~="text-emerald-400"] {
-            color: #58704f
+            color: var(--slate)
         }
 
         #app [class~="border-emerald-500/30"] {
-            border-color: #b7c5aa
+            border-color: #b8c5d2
         }
 
         #app [class~="bg-emerald-400"] {
-            background-color: #718764
+            background-color: var(--slate)
         }
 
         #app [class~="bg-white/70"] {
-            background-color: rgba(107, 73, 50, .55)
+            background-color: rgba(183, 151, 90, .62)
         }
 
         #app [class~="border-white/5"],
         #app [class~="border-white/10"] {
-            border-color: #e7ded2
+            border-color: #ded8c9
         }
 
         #modal [class~="bg-zinc-900"],
         #toast [class~="bg-zinc-800"] {
-            background-color: #fffdf9
+            background-color: #f2e4c9;
+            box-shadow: 0 10px 32px rgba(36, 24, 17, .22)
         }
 
         #toast [class~="bg-zinc-800"] {
-            color: #34271e
+            color: var(--ink)
         }
 
         #modal [class~="bg-white"] {
-            background-color: #fbf8f2
+            background-color: #edddbd
         }
 
         #modal [class~="text-zinc-900"] {
-            color: #34271e
+            color: var(--ink)
         }
 
         #modal [class~="text-zinc-500"] {
-            color: #756456
+            color: var(--muted)
         }
 
         #modal [class~="border-zinc-800"] {
-            border-color: #6b4932
+            border-color: #8d672a
         }
 
         #modal [class~="bg-zinc-100"] {
-            background-color: #eee5d9
+            background-color: #dfc9a7
         }
 
         #modal [class~="border-zinc-300"] {
-            border-color: #dfd4c6
+            border-color: #c6b293
         }
 
         #modal [class~="border-zinc-300"] th {
-            background-color: #eee5d9
+            background-color: #dfc9a7
         }
 
         #modal [class~="text-red-600"] {
-            color: #a34f3c
+            color: var(--berry)
         }
 
         #modal [class~="text-emerald-700"] {
-            color: #58704f
+            color: var(--slate)
         }
 
         @media(prefers-reduced-motion:reduce) {
@@ -373,7 +403,7 @@
     <div id="toast" class="fixed bottom-4 right-4 z-[60]"></div>
     <script>
         const LBL = ['Not started', 'In progress', 'Completed'],
-            DOT = ['#b65d48', '#bd8b4e', '#718764', '#806247'];
+            DOT = ['#9a5962', '#a77c32', '#4b617e', '#745039'];
         const SUPABASE_URL = 'https://ebrdwpjcgdovftyabkqt.supabase.co',
             SUPABASE_ANON_KEY = 'sb_publishable_WQb0mzg6ePWCs7KD99Se5A_3XAET3Q8',
             supabaseConfigured = !SUPABASE_URL.includes('YOUR_') && !SUPABASE_ANON_KEY.includes('YOUR_'),
@@ -408,6 +438,8 @@
             } [m]));
         const tps = c => c.units.flatMap((u, ui) => u.chs.flatMap((ch, ci) => ch.tp.map((t, ti) => ({
             t,
+            unit: u.n,
+            chapter: ch.t,
             h: ch.h / ch.tp.length,
             id: ui + '.' + ci + '.' + ti
         }))));
@@ -461,7 +493,7 @@
         function renderAuth(message = '', sessionUser = null, isError = false) {
             const signup = AUTH_MODE === 'signup';
             const configMessage = !authClient ? (supabaseConfigured ? 'The authentication library did not load. Check your connection and reload.' : 'To enable account access, add your Supabase project URL and publishable key in the page configuration.') : '';
-            $('#app').innerHTML = `<main class="auth-layout"><section class="auth-panel"><div class="auth-brand mb-8"><span class="auth-mark">${ic('graduation-cap')}</span>syllatracker</div><h1 class="text-2xl font-semibold mb-2">${signup?'Create your account':'Welcome back'}</h1><p class="text-sm text-zinc-500 mb-6">${signup?'Sign up with your school email to request access.':'Sign in to continue to your syllabus workspace.'}</p>${configMessage?`<div class="auth-config mb-4">${esc(configMessage)}</div>`:''}<form id="auth-form" class="grid gap-3"><label class="text-sm font-medium" for="auth-email">Email</label><input class="in" id="auth-email" name="email" type="email" autocomplete="email" required><label class="text-sm font-medium" for="auth-password">Password</label><input class="in" id="auth-password" name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="8" required><div id="auth-message" class="auth-message ${isError?'error':''}" role="status" aria-live="polite">${esc(message)}</div><button class="btn pri w-full justify-center" type="submit" ${authClient?'':'disabled'}>${signup?'Create account':'Sign in'}</button></form><div class="mt-5 text-sm text-center">${signup?'Already have an account?':'New to syllatracker?'} <button class="auth-switch" type="button" data-auth-action="toggle">${signup?'Sign in':'Create account'}</button></div>${sessionUser?`<button class="btn w-full justify-center mt-4" type="button" data-auth-action="signout">${ic('log-out')} Sign out</button>`:''}<p class="text-xs text-zinc-500 mt-6">Your role must be assigned by an administrator before you can access the workspace.</p></section></main>`;
+            $('#app').innerHTML = `<main class="auth-layout"><section class="auth-panel"><div class="auth-brand mb-8"><img class="auth-mark" src="best.jpeg" alt="">syllatracker</div><h1 class="text-2xl font-semibold mb-2">${signup?'Create your account':'Welcome back'}</h1><p class="text-sm text-zinc-500 mb-6">${signup?'Sign up with your school email to request access.':'Sign in to continue to your syllabus workspace.'}</p>${configMessage?`<div class="auth-config mb-4">${esc(configMessage)}</div>`:''}<form id="auth-form" class="grid gap-3"><label class="text-sm font-medium" for="auth-email">Email</label><input class="in" id="auth-email" name="email" type="email" autocomplete="email" required><label class="text-sm font-medium" for="auth-password">Password</label><input class="in" id="auth-password" name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="8" required><div id="auth-message" class="auth-message ${isError?'error':''}" role="status" aria-live="polite">${esc(message)}</div><button class="btn pri w-full justify-center" type="submit" ${authClient?'':'disabled'}>${signup?'Create account':'Sign in'}</button></form><div class="mt-5 text-sm text-center">${signup?'Already have an account?':'New to syllatracker?'} <button class="auth-switch" type="button" data-auth-action="toggle">${signup?'Sign in':'Create account'}</button></div>${sessionUser?`<button class="btn w-full justify-center mt-4" type="button" data-auth-action="signout">${ic('log-out')} Sign out</button>`:''}<p class="text-xs text-zinc-500 mt-6">Your role must be assigned by an administrator before you can access the workspace.</p></section></main>`;
             window.lucide && lucide.createIcons()
         }
 
@@ -473,23 +505,27 @@
         }
 
         async function loadUserState(userId, role) {
-            const courses = await queryRows('courses', q => q.select('id,name,grade,faculty,teacher_id,teacher_name,pace').order('created_at'));
+            const [courses, activity] = await Promise.all([
+                queryRows('courses', q => q.select('id,name,grade,faculty,teacher_id,teacher_name,pace').order('created_at')),
+                queryRows('activity_log', q => q.select('course_id,actor_id,event_type,details,created_at').order('created_at', { ascending: false }).limit(30))
+            ]);
             const courseIds = courses.map(c => c.id);
-            const units = courseIds.length ? await queryRows('course_units', q => q.select('id,course_id,name,sort_order').in('course_id', courseIds).order('sort_order')) : [];
+            const [units, reminders] = courseIds.length ? await Promise.all([
+                queryRows('course_units', q => q.select('id,course_id,name,sort_order').in('course_id', courseIds).order('sort_order')),
+                queryRows('course_reminders', q => q.select('course_id,sent_at').in('course_id', courseIds).order('sent_at', { ascending: false }))
+            ]) : [[], []];
             const unitIds = units.map(u => u.id);
             const chapters = unitIds.length ? await queryRows('chapters', q => q.select('id,unit_id,title,teaching_hours,sort_order').in('unit_id', unitIds).order('sort_order')) : [];
             const chapterIds = chapters.map(ch => ch.id);
             const topics = chapterIds.length ? await queryRows('course_topics', q => q.select('id,chapter_id,title,teaching_hours,sort_order').in('chapter_id', chapterIds).order('sort_order')) : [];
             const topicIds = topics.map(t => t.id);
-            const [progress, verifications, activity, reminders] = topicIds.length ? await Promise.all([
+            const [progress, verifications] = topicIds.length ? await Promise.all([
                 queryRows('topic_progress', q => {
                     q = q.select('topic_id,teacher_id,status,completed_at,resource_url,notes').in('topic_id', topicIds);
                     return role === 'teacher' ? q.eq('teacher_id', userId) : q
                 }),
-                queryRows('topic_verifications', q => q.select('topic_id,verified_by,verified_at').in('topic_id', topicIds)),
-                queryRows('activity_log', q => q.select('course_id,actor_id,event_type,details,created_at').order('created_at', { ascending: false }).limit(30)),
-                queryRows('course_reminders', q => q.select('course_id,sent_at').order('sent_at', { ascending: false }))
-            ]) : [[], [], await queryRows('activity_log', q => q.select('course_id,actor_id,event_type,details,created_at').order('created_at', { ascending: false }).limit(30)), await queryRows('course_reminders', q => q.select('course_id,sent_at').order('sent_at', { ascending: false }))];
+                queryRows('topic_verifications', q => q.select('topic_id,verified_by,verified_at').in('topic_id', topicIds))
+            ]) : [[], []];
             const progressByTopic = new Map(progress.map(row => [row.topic_id, row]));
             const verificationByTopic = new Map(verifications.map(row => [row.topic_id, row]));
             const topicsByChapter = new Map();
@@ -656,7 +692,7 @@
             });
             const K = (t, v, s, x = '') => `<div class="card p-4"><div class="text-xs text-zinc-400">${t}</div><div class="text-2xl font-semibold mt-1 ${x}">${v}</div><div class="text-xs text-zinc-500 mt-1">${s}</div></div>`;
             return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
- <div class="card p-4 col-span-2 lg:col-span-1 flex items-center gap-4"><svg width="92" height="92" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle cx="60" cy="60" r="48" fill="none" stroke="#6366f1" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.6" data-o="${(301.6*(1-P/100)).toFixed(1)}" style="stroke-dashoffset:301.6;transition:stroke-dashoffset 1s;transform:rotate(-90deg);transform-origin:60px 60px"/><text x="60" y="67" text-anchor="middle" fill="#fff" font-size="24" font-weight="600">${P}%</text></svg><div class="text-xs text-zinc-400">Overall syllabus progress<div class="text-zinc-500 mt-1">Weighted by teaching hours</div></div></div>
+ <div class="card p-4 col-span-2 lg:col-span-1 flex items-center gap-4"><svg width="92" height="92" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#d5c6ad" stroke-width="10"/><circle cx="60" cy="60" r="48" fill="none" stroke="#a77c32" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.6" data-o="${(301.6*(1-P/100)).toFixed(1)}" style="stroke-dashoffset:301.6;transition:stroke-dashoffset 1s;transform:rotate(-90deg);transform-origin:60px 60px"/><text x="60" y="67" text-anchor="middle" fill="#3a281e" font-size="24" font-weight="600">${P}%</text></svg><div class="text-xs text-zinc-400">Overall syllabus progress<div class="text-zinc-500 mt-1">Weighted by teaching hours</div></div></div>
  ${K('Active subjects',cs.length,`${new Set(cs.map(c=>c.fac)).size} faculties · Grades ${[...new Set(cs.map(c=>c.grade))].sort().join(' & ')||'none'}`)}
  ${K('Behind schedule',lt.length,lt.map(c=>esc(c.name)+' G'+c.grade).join(', ')||'Every subject is on pace',lt.length?'text-red-400':'text-emerald-400')}
  ${K('Syllabus hours',Math.round(D)+' / '+Math.round(H)+' h',Math.round(H-D)+' h remaining')}</div>
@@ -693,12 +729,14 @@
                 if (x.t.s === 2) a.push({
                     c,
                     t: x.t,
+                    unit: x.unit,
+                    chapter: x.chapter,
                     id: x.id
                 })
             }));
-            return a.filter(r => (U.tc === 'All' || r.c.teacher === U.tc) && (U.vs === 'All' || (U.vs === 'Verified') === !!r.t.v) && (r.t.n + ' ' + r.c.name).toLowerCase().includes(U.q.toLowerCase())).sort((x, y) => (y.t.d || '').localeCompare(x.t.d || '')).map(r => `<tr class="border-t border-white/5"><td class="p-3 whitespace-nowrap">${r.t.d}</td><td class="p-3">${esc(r.t.n)}</td><td class="p-3 whitespace-nowrap">${lab(r.c)}</td><td class="p-3 whitespace-nowrap">${esc(r.t.by||r.c.teacher)}</td><td class="p-3">${S.role==='hod'?`<button data-act="ver" data-c="${r.c.id}" data-id="${r.id}" class="btn !py-0.5 ${r.t.v?'text-emerald-400':'text-amber-400'}">${r.t.v?'Verified ✓':'Verify'}</button>`:`<span class="${r.t.v?'text-emerald-400':'text-amber-400'}">${r.t.v?'Verified':'Pending'}</span>`}</td></tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-zinc-500">No completed topics match these filters. Clear the search or choose All.</td></tr>'
+            return a.filter(r => (U.tc === 'All' || (r.c.teacher_name || 'Name not set') === U.tc) && (U.vs === 'All' || (U.vs === 'Verified') === !!r.t.v) && (r.t.n + ' ' + r.c.name + ' ' + r.unit + ' ' + r.chapter).toLowerCase().includes(U.q.toLowerCase())).sort((x, y) => (y.t.d || '').localeCompare(x.t.d || '')).map(r => `<tr class="border-t border-white/5"><td class="p-3 whitespace-nowrap">${r.t.d}</td><td class="p-3">${esc(r.t.n)}</td><td class="p-3">${esc(r.unit)}<div class="text-xs text-zinc-500 mt-1">${esc(r.chapter)}</div></td><td class="p-3 whitespace-nowrap">${lab(r.c)}</td><td class="p-3 whitespace-nowrap">${esc(r.c.teacher_name || 'Name not set')}</td><td class="p-3">${S.role==='hod'?`<button data-act="ver" data-c="${r.c.id}" data-id="${r.id}" class="btn !py-0.5 ${r.t.v?'text-emerald-400':'text-amber-400'}">${r.t.v?'Verified ✓':'Verify'}</button>`:`<span class="${r.t.v?'text-emerald-400':'text-amber-400'}">${r.t.v?'Verified':'Pending'}</span>`}</td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-zinc-500">No completed topics match these filters. Clear the search or choose All.</td></tr>'
         };
-        V.audit = () => `<div class="flex flex-wrap gap-2 mb-3"><input data-inp="q" value="${esc(U.q)}" placeholder="Search topic or subject" class="in !w-60" aria-label="Search audit log"><select data-chg="tc" class="in !w-auto">${['All',...new Set(S.courses.map(c=>c.teacher))].map(t=>`<option ${t===U.tc?'selected':''}>${esc(t)}</option>`).join('')}</select><select data-chg="vs" class="in !w-auto">${['All','Verified','Pending'].map(t=>`<option ${t===U.vs?'selected':''}>${t}</option>`).join('')}</select></div><div class="card overflow-x-auto">${tbl(['Date completed','Topic','Subject','Teacher','Status'],arows())}</div>`;
+        V.audit = () => `<div class="flex flex-wrap gap-2 mb-3"><input data-inp="q" value="${esc(U.q)}" placeholder="Search topic, chapter or subject" class="in !w-60" aria-label="Search audit log"><select data-chg="tc" class="in !w-auto">${['All',...new Set(S.courses.map(c=>c.teacher_name || 'Name not set'))].map(t=>`<option ${t===U.tc?'selected':''}>${esc(t)}</option>`).join('')}</select><select data-chg="vs" class="in !w-auto">${['All','Verified','Pending'].map(t=>`<option ${t===U.vs?'selected':''}>${t}</option>`).join('')}</select></div><div class="card overflow-x-auto">${tbl(['Date completed','Topic','Lesson / chapter','Subject','Teacher','Status'],arows())}</div>`;
 
         function render() {
             const nav = NAV[S.role];
@@ -708,7 +746,7 @@
                 fresh = sig !== last,
                 old = fresh ? [] : A().map(e => e.style.width || e.style.strokeDashoffset);
             last = sig;
-            $('#app').innerHTML = `<header class="sticky top-0 z-30 backdrop-blur bg-[#09090b]/80 border-b border-white/10"><div class="flex flex-wrap items-center gap-3 px-4 py-3"><div class="flex items-center gap-2 font-semibold"><span class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 grid place-items-center">${ic('graduation-cap')}</span>syllatracker</div><div class="flex items-center gap-3 ml-auto"><span class="hidden sm:inline text-sm text-zinc-400">${esc(CURRENT_USER?.email || '')}</span><button data-auth-action="signout" class="btn">${ic('log-out')} Sign out</button></div><button data-act="rep" class="btn w-full sm:w-auto">${ic('file-text')} Generate Board Audit Report</button></div></header>
+            $('#app').innerHTML = `<header class="sticky top-0 z-30 backdrop-blur bg-[#09090b]/80 border-b border-white/10"><div class="flex flex-wrap items-center gap-3 px-4 py-3"><div class="flex items-center gap-2 font-semibold"><img class="w-7 h-7 rounded-lg object-cover object-center" src="best.jpeg" alt="">syllatracker</div><div class="flex items-center gap-3 ml-auto"><span class="hidden sm:inline text-sm text-zinc-400">${esc(CURRENT_USER?.email || '')}</span><button data-auth-action="signout" class="btn">${ic('log-out')} Sign out</button></div><button data-act="rep" class="btn w-full sm:w-auto">${ic('file-text')} Generate Board Audit Report</button></div></header>
  <div class="md:flex max-w-7xl mx-auto"><nav class="flex md:flex-col gap-1 p-3 overflow-x-auto md:w-52 shrink-0" aria-label="Workspace sections">${nav.map(n=>`<button data-act="tab" data-v="${n[0]}" aria-current="${S.tab===n[0]?'page':'false'}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm whitespace-nowrap ${S.tab===n[0]?'bg-indigo-500 text-white font-semibold shadow-sm':'text-zinc-400 hover:bg-white/5'}">${ic(n[2])}${n[1]}</button>`).join('')}<button data-act="reset" class="btn md:mt-auto !text-xs text-zinc-500 whitespace-nowrap">${ic('refresh-cw')} Refresh data</button></nav>
  <main class="flex-1 min-w-0 p-3 md:p-5 ${fresh?'fade':''}"><h1 class="text-xl font-semibold mb-4">${nav.find(n=>n[0]===S.tab)[1]} <span class="text-sm font-normal text-zinc-500">${ROLE[S.role]} view</span></h1>${V[S.tab]()}</main></div>`;
             A().forEach((e, i) => {
@@ -797,19 +835,37 @@
             await refreshWorkspace()
         };
         act.ver = async b => {
-            const c = S.courses.find(x => x.id === b.dataset.c),
-                [u, h, i] = b.dataset.id.split('.'),
-                t = c.units[u].chs[h].tp[i];
             if (S.role !== 'hod') return toast('Only HOD/Admin can verify topics');
-            const result = t.v ? await authClient.from('topic_verifications').delete().eq('topic_id', t.id) : await authClient.from('topic_verifications').insert({ topic_id: t.id, verified_by: CURRENT_USER.id });
-            if (result.error) return toast('Could not update verification: ' + result.error.message);
+            const c = S.courses.find(x => x.id === b.dataset.c);
+            if (!c) return toast('Could not find this subject');
+            const [u, h, i] = b.dataset.id.split('.'),
+                t = c.units[u]?.chs[h]?.tp[i];
+            if (!t) return toast('Could not find this topic');
+            const wasVerified = t.v;
+            b.disabled = true;
             try {
-                await recordActivity(c.id, 'topic_verified', `${t.v?'removed verification from':'verified'} “${t.n}” · Grade ${c.grade} ${c.name}`)
-            } catch (activityError) {
-                toast('Verification saved, but its activity entry failed')
+                const result = wasVerified
+                    ? await authClient.from('topic_verifications').delete().eq('topic_id', t.id)
+                    : await authClient.from('topic_verifications').insert({ topic_id: t.id, verified_by: CURRENT_USER.id });
+                if (result.error) return toast('Could not update verification: ' + result.error.message);
+                t.v = !wasVerified;
+                t.by = t.v ? CURRENT_USER.id : null;
+                const details = `${t.v?'verified':'removed verification from'} “${t.n}” · Grade ${c.grade} ${c.name}`;
+                const tbody = $('#tb');
+                if (tbody) tbody.innerHTML = arows();
+                let activitySaved = true;
+                try {
+                    await recordActivity(c.id, 'topic_verified', details);
+                    S.log.unshift({ w: CURRENT_USER.email, m: details, k: 3, t: Date.now() });
+                    S.log = S.log.slice(0, 30)
+                } catch (activityError) {
+                    activitySaved = false;
+                    toast('Verification saved, but its activity entry failed')
+                }
+                if (activitySaved) toast(t.v ? 'Topic verified' : 'Verification removed')
+            } finally {
+                b.disabled = false
             }
-            await refreshWorkspace();
-            toast(t.v ? 'Verification removed' : 'Topic verified')
         };
         act.addc = () => modal(dlg('Add subject', `<div class="grid grid-cols-2 gap-3 mb-3"><div class="col-span-2">${L('Subject name')}<input id="bn" class="in" placeholder="e.g. Economics"></div><div>${L('Grade')}<select id="bg" class="in"><option>11</option><option>12</option></select></div><div>${L('Faculty')}<select id="bf" class="in"><option>Science</option><option>Management</option></select></div><div class="col-span-2">${L('Assigned teacher name')}<input id="btnm" class="in" placeholder="Teacher’s full name" required></div><div class="col-span-2">${L('Assigned teacher user UUID')}<input id="bt" class="in" placeholder="Copy from Supabase Authentication → Users"></div><div>${L('Total teaching hours')}<input id="bh" type="number" min="4" value="60" class="in"></div><div>${L('Projected pace so far (%)')}<input id="bp" type="number" min="0" max="100" value="20" class="in"></div></div>${L('Units and chapters: one unit per line, chapters after a colon, separated by commas')}<textarea id="bu" rows="4" class="in mb-4" placeholder="Demand and Supply: Utility, Elasticity&#10;Market Structures: Perfect competition, Monopoly"></textarea><button data-act="mk" class="btn pri w-full justify-center">Create subject</button>`));
         act.teachername = b => {
