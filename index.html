@@ -112,27 +112,125 @@
         }
 
         .auth-layout {
+            position: relative;
+            isolation: isolate;
             min-height: 100vh;
             display: grid;
             place-items: center;
             padding: 1.5rem
         }
 
+        .auth-layout::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 18% 24%, rgba(167, 124, 50, .38), transparent 38%),
+                radial-gradient(ellipse at 82% 72%, rgba(116, 61, 84, .3), transparent 42%),
+                radial-gradient(ellipse at 76% 18%, rgba(75, 97, 126, .28), transparent 36%);
+            background-size: 180% 180%;
+            animation: auth-ambience 18s ease-in-out infinite alternate
+        }
+
+        .auth-layout::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            top: 50%;
+            left: 50%;
+            width: min(720px, 115vw);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient(circle, rgba(236, 212, 147, .72), rgba(167, 124, 50, .2) 42%, transparent 70%);
+            filter: blur(28px);
+            opacity: .8;
+            transform: translate(-50%, -50%);
+            animation: auth-halo 11s ease-in-out infinite alternate
+        }
+
+        .auth-art {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none
+        }
+
+        .auth-art .float-a {
+            animation: vector-drift 12s ease-in-out infinite alternate;
+            transform-box: fill-box;
+            transform-origin: center
+        }
+
+        .auth-art .float-b {
+            animation: vector-drift 16s ease-in-out -5s infinite alternate-reverse;
+            transform-box: fill-box;
+            transform-origin: center
+        }
+
+        .auth-art .spin {
+            animation: vector-spin 36s linear infinite;
+            transform-box: fill-box;
+            transform-origin: center
+        }
+
+        @keyframes auth-ambience {
+            from { background-position: 0% 15% }
+            to { background-position: 100% 85% }
+        }
+
+        @keyframes auth-halo {
+            from { opacity: .48; scale: .88 }
+            to { opacity: .9; scale: 1.08 }
+        }
+
+        @keyframes auth-float {
+            0%, 100% {
+                transform: translateY(0);
+                box-shadow: 0 18px 56px rgba(36, 24, 17, .2), 0 0 24px rgba(167, 124, 50, .12)
+            }
+            50% {
+                transform: translateY(-5px);
+                box-shadow: 0 26px 64px rgba(36, 24, 17, .25), 0 0 48px rgba(167, 124, 50, .3)
+            }
+        }
+
+        @keyframes vector-drift {
+            from { transform: translate3d(0, -8px, 0) rotate(-3deg) }
+            to { transform: translate3d(0, 10px, 0) rotate(3deg) }
+        }
+
+        @keyframes vector-spin {
+            to { transform: rotate(360deg) }
+        }
+
         .auth-panel {
+            position: relative;
+            z-index: 1;
             width: min(100%, 420px);
             padding: 2rem;
             background: linear-gradient(145deg, #f2e3c6, #dfc7a2);
             border: 1px solid #c49a4e;
             border-radius: 14px;
-            box-shadow: 0 18px 56px rgba(36, 24, 17, .2)
+            box-shadow: 0 18px 56px rgba(36, 24, 17, .2);
+            animation: auth-float 7s ease-in-out infinite
         }
 
         .auth-brand {
             display: flex;
             align-items: center;
-            gap: .65rem;
+            gap: .4rem;
             color: var(--espresso-deep);
             font-weight: 700
+        }
+
+        .brand-name {
+            transform: translateY(-2px)
         }
 
         .auth-mark {
@@ -140,8 +238,7 @@
             height: 2rem;
             object-fit: cover;
             object-position: center;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(36, 24, 17, .28)
+            border-radius: 8px
         }
 
         .auth-message {
@@ -169,6 +266,35 @@
             background: #e3d6c1;
             color: var(--muted);
             font-size: 12px
+        }
+
+        .status-layout {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 1.5rem
+        }
+
+        .status-panel {
+            width: min(100%, 440px);
+            padding: 2rem;
+            background: linear-gradient(145deg, #f2e3c6, #dfc7a2);
+            border: 1px solid #c49a4e;
+            border-radius: 14px;
+            box-shadow: 0 18px 56px rgba(36, 24, 17, .2)
+        }
+
+        .status-spinner {
+            width: 1.5rem;
+            height: 1.5rem;
+            border: 3px solid rgba(116, 80, 57, .25);
+            border-top-color: var(--walnut);
+            border-radius: 50%;
+            animation: status-spin .8s linear infinite
+        }
+
+        @keyframes status-spin {
+            to { transform: rotate(360deg) }
         }
 
         select option {
@@ -453,6 +579,7 @@
             },
             ACTIVE_USER_ID = null,
             CURRENT_USER = null,
+            CURRENT_SESSION = null,
             AUTH_MODE = 'signin';
         const U = {
                 g: 0,
@@ -493,7 +620,15 @@
         function renderAuth(message = '', sessionUser = null, isError = false) {
             const signup = AUTH_MODE === 'signup';
             const configMessage = !authClient ? (supabaseConfigured ? 'The authentication library did not load. Check your connection and reload.' : 'To enable account access, add your Supabase project URL and publishable key in the page configuration.') : '';
-            $('#app').innerHTML = `<main class="auth-layout"><section class="auth-panel"><div class="auth-brand mb-8"><img class="auth-mark" src="best.jpeg" alt="">syllatracker</div><h1 class="text-2xl font-semibold mb-2">${signup?'Create your account':'Welcome back'}</h1><p class="text-sm text-zinc-500 mb-6">${signup?'Sign up with your school email to request access.':'Sign in to continue to your syllabus workspace.'}</p>${configMessage?`<div class="auth-config mb-4">${esc(configMessage)}</div>`:''}<form id="auth-form" class="grid gap-3"><label class="text-sm font-medium" for="auth-email">Email</label><input class="in" id="auth-email" name="email" type="email" autocomplete="email" required><label class="text-sm font-medium" for="auth-password">Password</label><input class="in" id="auth-password" name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="8" required><div id="auth-message" class="auth-message ${isError?'error':''}" role="status" aria-live="polite">${esc(message)}</div><button class="btn pri w-full justify-center" type="submit" ${authClient?'':'disabled'}>${signup?'Create account':'Sign in'}</button></form><div class="mt-5 text-sm text-center">${signup?'Already have an account?':'New to syllatracker?'} <button class="auth-switch" type="button" data-auth-action="toggle">${signup?'Sign in':'Create account'}</button></div>${sessionUser?`<button class="btn w-full justify-center mt-4" type="button" data-auth-action="signout">${ic('log-out')} Sign out</button>`:''}<p class="text-xs text-zinc-500 mt-6">Your role must be assigned by an administrator before you can access the workspace.</p></section></main>`;
+            const artGroup = (animation, centerX, centerY, spreadX, spreadY, artwork) => {
+                const offsetX = Math.round((Math.random() * 2 - 1) * spreadX),
+                    offsetY = Math.round((Math.random() * 2 - 1) * spreadY),
+                    scale = (0.56 + Math.random() * 0.2).toFixed(2),
+                    rotation = Math.round((Math.random() * 2 - 1) * 12);
+                return `<g transform="translate(${offsetX} ${offsetY}) translate(${centerX} ${centerY}) rotate(${rotation}) scale(${scale}) translate(${-centerX} ${-centerY})"><g class="${animation}" ${artwork}</g></g>`
+            };
+            const art = `<svg class="auth-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${artGroup('float-a', 230, 285, 65, 55, 'fill="none" stroke="#745039" stroke-width="2"><path d="M92 256c42-94 141-137 229-100s124 142 83 224-139 115-226 75" opacity=".48"/><path d="M111 264c39-76 119-110 191-80s100 112 66 179-113 94-185 62" opacity=".3"/><circle cx="298" cy="199" r="6" fill="#a77c32" stroke="none"/><circle cx="153" cy="422" r="4" fill="#743d54" stroke="none"/>')}${artGroup('float-b', 1220, 270, 55, 55, 'fill="none" stroke="#743d54" stroke-width="2"><path d="M1132 163c58-41 136-27 177 31s27 136-31 177-136 27-177-31" opacity=".45"/><path d="M1159 181c44-31 103-21 134 23s21 103-23 134-103 21-134-23" opacity=".3"/><path d="m1305 226 10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ecd493" fill-opacity=".72" stroke="#a77c32"/><circle cx="1114" cy="390" r="5" fill="#4b617e" stroke="none"/>')}${artGroup('spin', 1150, 700, 70, 65, 'fill="none" stroke="#4b617e" stroke-width="2"><circle cx="1150" cy="700" r="95" stroke-dasharray="2 13" opacity=".55"/><circle cx="1150" cy="700" r="71" stroke-dasharray="72 18 8 18" opacity=".36"/><path d="m1219 632 18-18m-175 170-18 18" stroke-linecap="round" opacity=".62"/>')}${artGroup('float-a', 400, 700, 65, 55, 'fill="none" stroke="#a77c32" stroke-width="2"><path d="M245 690c35-30 70-30 105 0s70 30 105 0 70-30 105 0" opacity=".48"/><path d="M275 724c30-25 60-25 90 0s60 25 90 0 60-25 90 0" opacity=".3"/><circle cx="268" cy="638" r="5" fill="#743d54" stroke="none"/><circle cx="583" cy="763" r="4" fill="#4b617e" stroke="none"/>')}</svg>`;
+            $('#app').innerHTML = `<main class="auth-layout">${art}<section class="auth-panel"><div class="auth-brand mb-8"><img class="auth-mark" src="best.png" alt=""><span class="brand-name">syllatracker</span></div><h1 class="text-2xl font-semibold mb-2">${signup?'Create your account':'Welcome back'}</h1><p class="text-sm text-zinc-500 mb-6">${signup?'Sign up with your school email to request access.':'Sign in to continue to your syllabus workspace.'}</p>${configMessage?`<div class="auth-config mb-4">${esc(configMessage)}</div>`:''}<form id="auth-form" class="grid gap-3"><label class="text-sm font-medium" for="auth-email">Email</label><input class="in" id="auth-email" name="email" type="email" autocomplete="email" required><label class="text-sm font-medium" for="auth-password">Password</label><input class="in" id="auth-password" name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="8" required><div id="auth-message" class="auth-message ${isError?'error':''}" role="status" aria-live="polite">${esc(message)}</div><button class="btn pri w-full justify-center" type="submit" ${authClient?'':'disabled'}>${signup?'Create account':'Sign in'}</button></form><div class="mt-5 text-sm text-center">${signup?'Already have an account?':'New to syllatracker?'} <button class="auth-switch" type="button" data-auth-action="toggle">${signup?'Sign in':'Create account'}</button></div>${sessionUser?`<button class="btn w-full justify-center mt-4" type="button" data-auth-action="signout">${ic('log-out')} Sign out</button>`:''}<p class="text-xs text-zinc-500 mt-6">Your role must be assigned by an administrator before you can access the workspace.</p></section></main>`;
             window.lucide && lucide.createIcons()
         }
 
@@ -502,6 +637,11 @@
             if (!target) return;
             target.textContent = message;
             target.classList.toggle('error', isError)
+        }
+
+        function renderWorkspaceStatus(message, error = null) {
+            $('#app').innerHTML = `<main class="status-layout"><section class="status-panel" role="${error?'alert':'status'}" aria-live="polite"><div class="flex items-center gap-3 mb-4">${error?'': '<span class="status-spinner" aria-hidden="true"></span>'}<h1 class="text-xl font-semibold">${error?'Unable to load your workspace':'Loading your workspace'}</h1></div><p class="text-sm text-zinc-600">${esc(message)}</p>${error?.message?`<p class="text-xs text-zinc-500 mt-3">${esc(error.message)}</p>`:''}${error?'<button class="btn pri mt-5" type="button" data-auth-action="retry">Retry</button>':''}</section></main>`;
+            window.lucide && lucide.createIcons()
         }
 
         async function loadUserState(userId, role) {
@@ -587,17 +727,17 @@
 
         async function enterWorkspace(session) {
             CURRENT_USER = session.user;
-            const { data: profile, error } = await authClient.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
-            if (error) {
-                renderAuth('Could not load your role. Confirm the profiles table and its read policy are set up.', session.user, true);
-                return
-            }
-            if (!profile || !NAV[profile.role]) {
-                renderAuth('Your account is active, but an administrator must assign Teacher, HOD/Admin, or Principal access.', session.user);
-                return
-            }
-            if (ACTIVE_USER_ID === session.user.id && S.role === profile.role) return;
+            CURRENT_SESSION = session;
+            if (ACTIVE_USER_ID === session.user.id) return;
+            renderWorkspaceStatus('Checking your account access…');
             try {
+                const { data: profile, error } = await authClient.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+                if (error) throw error;
+                if (!profile || !NAV[profile.role]) {
+                    renderAuth('Your account is active, but an administrator must assign Teacher, HOD/Admin, or Principal access.', session.user);
+                    return
+                }
+                renderWorkspaceStatus('Loading your courses and syllabus data…');
                 await loadUserState(session.user.id, profile.role);
                 ACTIVE_USER_ID = session.user.id;
                 U.sel = null;
@@ -605,7 +745,7 @@
                 U.open = {};
                 render()
             } catch (loadError) {
-                renderAuth('Could not load workspace data. Check that all database tables and policies are installed.', session.user, true)
+                renderWorkspaceStatus('Could not reach Supabase or load workspace data. Check your connection and database setup, then retry.', loadError)
             }
         }
 
@@ -614,12 +754,14 @@
                 renderAuth();
                 return
             }
+            renderWorkspaceStatus('Checking your sign-in…');
             authClient.auth.onAuthStateChange((_event, session) => {
                 setTimeout(() => {
                     if (session) enterWorkspace(session);
                     else {
                         ACTIVE_USER_ID = null;
                         CURRENT_USER = null;
+                        CURRENT_SESSION = null;
                         S = { role: 'principal', tab: 'overview', courses: [], log: [], rem: {} };
                         AUTH_MODE = 'signin';
                         renderAuth()
@@ -746,7 +888,7 @@
                 fresh = sig !== last,
                 old = fresh ? [] : A().map(e => e.style.width || e.style.strokeDashoffset);
             last = sig;
-            $('#app').innerHTML = `<header class="sticky top-0 z-30 backdrop-blur bg-[#09090b]/80 border-b border-white/10"><div class="flex flex-wrap items-center gap-3 px-4 py-3"><div class="flex items-center gap-2 font-semibold"><img class="w-7 h-7 rounded-lg object-cover object-center" src="best.jpeg" alt="">syllatracker</div><div class="flex items-center gap-3 ml-auto"><span class="hidden sm:inline text-sm text-zinc-400">${esc(CURRENT_USER?.email || '')}</span><button data-auth-action="signout" class="btn">${ic('log-out')} Sign out</button></div><button data-act="rep" class="btn w-full sm:w-auto">${ic('file-text')} Generate Board Audit Report</button></div></header>
+            $('#app').innerHTML = `<header class="sticky top-0 z-30 backdrop-blur bg-[#09090b]/80 border-b border-white/10"><div class="flex flex-wrap items-center gap-3 px-4 py-3"><div class="flex items-center gap-1 font-semibold"><img class="w-7 h-7 rounded-lg object-cover object-center" src="best.png" alt=""><span class="brand-name">syllatracker</span></div><div class="flex items-center gap-3 ml-auto"><span class="hidden sm:inline text-sm text-zinc-400">${esc(CURRENT_USER?.email || '')}</span><button data-auth-action="signout" class="btn">${ic('log-out')} Sign out</button></div><button data-act="rep" class="btn w-full sm:w-auto">${ic('file-text')} Generate Board Audit Report</button></div></header>
  <div class="md:flex max-w-7xl mx-auto"><nav class="flex md:flex-col gap-1 p-3 overflow-x-auto md:w-52 shrink-0" aria-label="Workspace sections">${nav.map(n=>`<button data-act="tab" data-v="${n[0]}" aria-current="${S.tab===n[0]?'page':'false'}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm whitespace-nowrap ${S.tab===n[0]?'bg-indigo-500 text-white font-semibold shadow-sm':'text-zinc-400 hover:bg-white/5'}">${ic(n[2])}${n[1]}</button>`).join('')}<button data-act="reset" class="btn md:mt-auto !text-xs text-zinc-500 whitespace-nowrap">${ic('refresh-cw')} Refresh data</button></nav>
  <main class="flex-1 min-w-0 p-3 md:p-5 ${fresh?'fade':''}"><h1 class="text-xl font-semibold mb-4">${nav.find(n=>n[0]===S.tab)[1]} <span class="text-sm font-normal text-zinc-500">${ROLE[S.role]} view</span></h1>${V[S.tab]()}</main></div>`;
             A().forEach((e, i) => {
@@ -986,6 +1128,8 @@
                 if (authAction.dataset.authAction === 'toggle') {
                     AUTH_MODE = AUTH_MODE === 'signin' ? 'signup' : 'signin';
                     renderAuth()
+                } else if (authAction.dataset.authAction === 'retry' && CURRENT_SESSION) {
+                    enterWorkspace(CURRENT_SESSION)
                 } else if (authAction.dataset.authAction === 'signout' && authClient) {
                     await authClient.auth.signOut()
                 }
@@ -1022,7 +1166,8 @@
                     await enterWorkspace(data.session)
                 }
             } catch (error) {
-                showAuthMessage(error.message || 'Authentication failed. Please try again.', true)
+                const networkError = error instanceof TypeError || error.name === 'AuthRetryableFetchError';
+                showAuthMessage(networkError ? 'Could not reach Supabase. Check your internet connection and try again.' : error.message || 'Authentication failed. Please try again.', true)
             } finally {
                 if (submit.isConnected) submit.disabled = false
             }
