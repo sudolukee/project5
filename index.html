@@ -5,22 +5,32 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>syllatracker</title>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/lucide@1.64.0"></script>
     <style>
         :root {
-            --bg: #c5ad8b;
-            --card: rgba(241, 226, 199, .97);
-            --bd: #a98d69;
-            --ink: #30241d;
-            --muted: #59483b;
-            --espresso: #3a281e;
-            --espresso-deep: #241811;
-            --walnut: #745039;
-            --gold: #a77c32;
-            --gold-light: #ecd493;
+            --bg-app: #F5F2EB;
+            --bg-surface: #FFFFFF;
+            --text-main: #2C221E;
+            --text-muted: #8C7A6B;
+            --accent-primary: #A66E38;
+            --border-soft: #E5DDD3;
+            --edge-border: var(--text-main);
+            --edge-shadow: var(--text-main);
+            --leader-dots: #C8BCAC;
+            --accent-action: color-mix(in srgb, var(--accent-primary) 92%, #000);
+            --bg: var(--bg-app);
+            --card: var(--bg-surface);
+            --bd: var(--border-soft);
+            --ink: var(--text-main);
+            --muted: var(--text-muted);
+            --espresso: #5a3928;
+            --espresso-deep: #382a24;
+            --walnut: var(--text-muted);
+            --gold: var(--accent-primary);
+            --gold-light: #d9a066;
             --berry: #743d54;
             --berry-soft: #ead9df;
             --slate: #4b617e;
@@ -42,17 +52,28 @@
 
         body {
             background:
-                radial-gradient(820px 500px at 90% -12%, rgba(167, 124, 50, .32), transparent 68%),
-                radial-gradient(760px 520px at -12% 45%, rgba(58, 40, 30, .2), transparent 72%),
-                linear-gradient(135deg, #d1bd9e, #b49b78);
+                radial-gradient(820px 500px at 90% -12%, rgba(217, 160, 102, .12), transparent 68%),
+                radial-gradient(760px 520px at -12% 45%, rgba(140, 106, 83, .06), transparent 72%),
+                var(--bg);
             color: var(--ink);
             font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif
+        }
+
+        body::before {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+            background-size: 180px 180px;
+            content: "";
+            opacity: .03;
+            pointer-events: none
         }
 
         h1,
         h2,
         .auth-brand {
-            font-family: "Fraunces", Georgia, serif
+            font-family: "Lora", Georgia, serif
         }
 
         h1,
@@ -60,11 +81,863 @@
             letter-spacing: -.025em
         }
 
+        .page-heading {
+            position: relative;
+            margin: -.25rem 0 1.25rem;
+            padding: 1rem 0 1.1rem clamp(0px, 5vw, 4rem);
+            border-bottom: 1px solid var(--bd)
+        }
+
+        .page-heading::before {
+            position: absolute;
+            inset: 1rem auto 1.1rem 0;
+            width: 3px;
+            border-radius: 3px;
+            background: var(--accent-primary);
+            content: ""
+        }
+
+        .page-kicker {
+            display: block;
+            margin-bottom: .3rem;
+            color: var(--text-muted);
+            font-size: .68rem;
+            font-weight: 600;
+            letter-spacing: .12em;
+            text-transform: uppercase
+        }
+
+        .page-title {
+            font-size: clamp(1.65rem, 3vw, 2.25rem);
+            font-weight: 600;
+            line-height: 1.15
+        }
+
+        .workspace-sidebar {
+            width: 100%;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-soft)
+        }
+
+        .sidebar-label {
+            margin-bottom: .65rem;
+            color: var(--text-muted);
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .13em;
+            text-transform: uppercase
+        }
+
+        .course-stack {
+            display: flex;
+            gap: 0;
+            overflow-x: auto;
+            padding: .15rem .1rem .7rem
+        }
+
+        .course-stack-section {
+            min-width: 0
+        }
+
+        .course-tab {
+            position: relative;
+            display: flex;
+            flex: 0 0 min(78vw, 17rem);
+            gap: .7rem;
+            min-height: 5.25rem;
+            padding: .85rem;
+            border: 1px solid var(--edge-border);
+            border-radius: 2px;
+            background: var(--bg-surface);
+            color: var(--text-main);
+            text-align: left;
+            box-shadow: 2px 2px 0 var(--edge-shadow);
+            transition: transform .1s ease, box-shadow .1s ease, border-color .1s ease, background-color .1s ease
+        }
+
+        .course-tab:hover {
+            z-index: 1;
+            border-color: var(--edge-border);
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0 var(--edge-shadow)
+        }
+
+        .course-tab:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--edge-shadow)
+        }
+
+        .course-tab + .course-tab {
+            margin-left: -1px
+        }
+
+        .course-tab[aria-current="true"] {
+            border-color: var(--accent-primary);
+            border-left-color: var(--accent-primary);
+            background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-surface))
+        }
+
+        .course-tab-mark {
+            display: grid;
+            flex: 0 0 1.65rem;
+            width: 1.65rem;
+            height: 1.65rem;
+            place-items: center;
+            border: 1px solid var(--border-soft);
+            border-radius: 50%;
+            color: var(--text-muted);
+            font-size: .7rem;
+            font-weight: 700
+        }
+
+        .course-tab[aria-current="true"] .course-tab-mark {
+            border-color: var(--accent-primary);
+            background: var(--accent-action);
+            color: var(--bg-surface)
+        }
+
+        .course-tab-copy {
+            display: grid;
+            min-width: 0;
+            gap: .22rem
+        }
+
+        .course-tab-title {
+            overflow: hidden;
+            font-family: "Lora", Georgia, serif;
+            font-size: .95rem;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .course-tab-meta {
+            color: var(--text-muted);
+            font-size: .7rem
+        }
+
+        .course-tab-map {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .2rem;
+            margin-top: .2rem
+        }
+
+        .course-tab-map .matrix-tile {
+            width: .42rem;
+            height: .42rem;
+            border-radius: 2px
+        }
+
+        .course-stack-empty {
+            padding: .8rem;
+            border: 1px dashed var(--border-soft);
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: .8rem
+        }
+
+        .section-nav {
+            display: flex;
+            gap: .35rem;
+            overflow-x: auto;
+            padding-top: .8rem;
+            border-top: 1px solid var(--border-soft)
+        }
+
+        .section-link {
+            flex: 0 0 auto;
+            border: 1px solid var(--edge-border);
+            border-radius: 2px;
+            box-shadow: 2px 2px 0 var(--edge-shadow);
+            color: var(--text-muted);
+            transition: transform .1s ease, box-shadow .1s ease
+        }
+
+        .section-link.btn:hover,
+        .sidebar-refresh.btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0 var(--edge-shadow)
+        }
+
+        .section-link.btn:active,
+        .sidebar-refresh.btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--edge-shadow)
+        }
+
+        .section-link[aria-current="page"] {
+            border-color: var(--edge-border);
+            background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-surface));
+            color: var(--text-main);
+            font-weight: 600
+        }
+
+        #app .section-link[aria-current="page"] {
+            color: var(--text-main)
+        }
+
+        .sidebar-refresh {
+            margin-top: .75rem;
+            border-color: var(--edge-border);
+            border-radius: 2px;
+            box-shadow: 2px 2px 0 var(--edge-shadow);
+            transition: transform .1s ease, box-shadow .1s ease
+        }
+
+        .page-refresh-footer {
+            display: flex;
+            justify-content: flex-end;
+            width: min(100%, 90rem);
+            margin: 0 auto;
+            padding: 0 1rem 1.25rem
+        }
+
+        .page-refresh-footer .sidebar-refresh {
+            margin: 0
+        }
+
+        @media (min-width: 768px) {
+            .workspace-sidebar {
+                display: flex;
+                flex: 0 0 16rem;
+                flex-direction: column;
+                gap: 1rem;
+                width: 16rem;
+                min-height: calc(100vh - 4.5rem);
+                padding: 1.25rem .85rem;
+                border-right: 1px solid var(--border-soft);
+                border-bottom: 0;
+                background: color-mix(in srgb, var(--bg-app) 88%, var(--bg-surface))
+            }
+
+            .course-stack {
+                flex-direction: column;
+                overflow-x: visible;
+                overflow-y: auto;
+                padding: .1rem .15rem .2rem .35rem
+            }
+
+            .course-tab {
+                flex: 0 0 auto;
+                width: 100%;
+                min-height: 5.5rem
+            }
+
+            .course-tab + .course-tab {
+                margin-top: -1px;
+                margin-left: 0
+            }
+
+            .section-nav {
+                flex-direction: column;
+                overflow: visible;
+                margin-top: 0
+            }
+
+            .section-link {
+                width: 100%;
+                justify-content: flex-start
+            }
+
+            .sidebar-refresh {
+                align-self: flex-start
+            }
+
+            .course-stack-section {
+                margin-top: auto
+            }
+
+            .teacher-workspace {
+                max-width: 90rem
+            }
+
+            .teacher-workspace .workspace-sidebar {
+                position: sticky;
+                top: 4.5rem;
+                flex: 0 0 14rem;
+                width: 14rem;
+                height: calc(100vh - 4.5rem);
+                min-height: 0
+            }
+
+            .teacher-workspace .course-stack-section {
+                display: flex;
+                flex: 1;
+                flex-direction: column;
+                min-height: 0;
+                margin-top: 0
+            }
+
+            .teacher-workspace .course-stack {
+                flex: 1;
+                min-height: 0
+            }
+
+            .teacher-workspace main {
+                padding: 1.75rem 2rem
+            }
+        }
+
+        @media (max-width: 767px) {
+            [data-tooltip]::after {
+                display: none
+            }
+
+            .teacher-workspace .workspace-sidebar {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: center;
+                gap: .5rem .75rem;
+                padding: .55rem .85rem;
+                border-bottom: 0
+            }
+
+            .teacher-workspace .course-stack-section {
+                grid-column: 1 / -1;
+                grid-row: 2;
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: .3rem;
+                min-width: 0
+            }
+
+            .teacher-workspace .sidebar-label {
+                flex: 0 0 auto;
+                margin: 0;
+                font-size: .62rem
+            }
+
+            .teacher-workspace .course-stack {
+                width: 100%;
+                min-width: 0;
+                gap: .55rem;
+                padding: .2rem .1rem .45rem;
+                scrollbar-width: thin
+            }
+
+            .teacher-workspace .course-tab {
+                flex-basis: min(74vw, 17rem)
+            }
+
+            .teacher-workspace .course-tab + .course-tab {
+                margin-left: 0
+            }
+
+            .teacher-workspace .section-nav {
+                grid-column: 1;
+                grid-row: 1;
+                padding: 0;
+                border-top: 0
+            }
+
+            .teacher-workspace .section-link {
+                padding: .35rem .55rem;
+                font-size: .75rem
+            }
+
+            .teacher-workspace .sidebar-refresh {
+                grid-column: 2;
+                grid-row: 3;
+                justify-self: end;
+                margin: 0;
+                padding: .35rem .5rem
+            }
+
+            .teacher-workspace main {
+                padding: .75rem
+            }
+
+            .teacher-workspace .page-heading {
+                margin-bottom: .85rem;
+                padding-top: .75rem;
+                padding-bottom: .8rem
+            }
+
+            .teacher-workspace .topic-ledger {
+                min-width: 0
+            }
+
+            .teacher-workspace .topic-ledger-header {
+                display: none
+            }
+
+            .teacher-workspace .topic-row {
+                grid-template-columns: 3.8rem minmax(0, 1fr) 5.5rem;
+                grid-template-areas:
+                    "index title time"
+                    "status status actions";
+                align-items: center;
+                column-gap: .5rem;
+                row-gap: .45rem;
+                padding: .65rem .15rem
+            }
+
+            .teacher-workspace .topic-index {
+                grid-area: index
+            }
+
+            .teacher-workspace .topic-title-cell {
+                grid-area: title
+            }
+
+            .teacher-workspace .topic-time {
+                grid-area: time
+            }
+
+            .teacher-workspace .topic-status-date {
+                display: flex;
+                grid-area: status;
+                align-items: center;
+                justify-content: space-between;
+                gap: .5rem;
+                min-width: 0
+            }
+
+            .teacher-workspace .topic-status {
+                width: auto;
+                min-height: 2.75rem;
+                justify-self: start;
+                gap: .4rem
+            }
+
+            .teacher-workspace .topic-date {
+                flex: 0 0 auto
+            }
+
+            .teacher-workspace .topic-actions {
+                grid-area: actions;
+                justify-self: stretch;
+                width: 100%
+            }
+
+            .teacher-workspace .topic-actions .btn {
+                min-width: 2.75rem;
+                min-height: 2.75rem
+            }
+
+            .teacher-workspace .chapter-toggle {
+                gap: .5rem;
+                min-height: 2.75rem;
+                padding: .7rem .75rem
+            }
+
+            .teacher-workspace .chapter-meta {
+                flex-basis: 3.4rem
+            }
+
+            .teacher-workspace .chapter-progress {
+                flex-basis: 2.8rem
+            }
+        }
+
+        .progress-feature {
+            position: relative;
+            min-height: 8rem;
+            padding: 1rem .25rem;
+            border-bottom: 1px solid var(--border-soft)
+        }
+
+        .stat-item {
+            min-width: 0;
+            padding: 1rem .25rem;
+            border-bottom: 1px solid var(--border-soft)
+        }
+
+        .matrix-course + .matrix-course {
+            margin-top: 1.25rem
+        }
+
+        .matrix-course {
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-soft)
+        }
+
+        .matrix-course-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: .75rem;
+            margin-bottom: .8rem;
+            font-size: .9rem
+        }
+
+        .matrix-tiles {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+            gap: .55rem .85rem
+        }
+
+        .matrix-tiles-compact {
+            grid-template-columns: repeat(auto-fill, .75rem);
+            gap: .3rem
+        }
+
+        .matrix-item {
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            min-width: 0
+        }
+
+        .matrix-chapter-name {
+            overflow: hidden;
+            color: var(--text-main);
+            font-size: .8rem;
+            line-height: 1.35;
+            text-overflow: ellipsis
+        }
+
+        .matrix-tile {
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 1px solid color-mix(in srgb, var(--text-muted) 50%, var(--bg-surface));
+            border-radius: 4px;
+            background: var(--bg-surface);
+            transition: transform .18s ease, background-color .18s ease
+        }
+
+        .matrix-tiles-compact .matrix-tile {
+            width: .75rem;
+            height: .75rem
+        }
+
+        .course-matrix-cell {
+            display: grid;
+            gap: .3rem;
+            min-width: 7rem
+        }
+
+        .matrix-tile:hover {
+            transform: scale(1.15)
+        }
+
+        .matrix-tile.is-started {
+            border-color: var(--accent-primary);
+            background: color-mix(in srgb, var(--accent-primary) 38%, var(--bg-surface))
+        }
+
+        .matrix-tile.is-complete {
+            border-color: var(--accent-primary);
+            background: #2C221E
+        }
+
+        .matrix-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .5rem 1.25rem;
+            margin-top: 1.1rem;
+            color: var(--text-muted);
+            font-size: .8rem
+        }
+
+        .matrix-legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem
+        }
+
+        .topic-name-label {
+            position: relative;
+            display: inline-block;
+            max-width: 100%
+        }
+
+        .topic-strike {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: .55em;
+            overflow: visible;
+            pointer-events: none;
+            transform: translateY(-50%)
+        }
+
+        .topic-strike path {
+            fill: none;
+            stroke: var(--text-main);
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1
+        }
+
         .card {
-            background: linear-gradient(145deg, rgba(247, 239, 222, .98), var(--card));
+            position: relative;
+            background: var(--card);
             border: 1px solid var(--bd);
-            border-radius: 12px;
-            box-shadow: 0 8px 22px rgba(58, 40, 30, .14), 0 1px 3px rgba(58, 40, 30, .1)
+            border-radius: 2px;
+            box-shadow: 3px 3px 0 var(--edge-shadow);
+            transition: transform .1s ease, box-shadow .1s ease
+        }
+
+        .card:not(.dialog-card):not(.toast-item) {
+            border-color: var(--edge-border)
+        }
+
+        .card:not(.dialog-card):not(.toast-item):hover {
+            z-index: 1;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0 var(--edge-shadow)
+        }
+
+        .card:not(.dialog-card):not(.toast-item):active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--edge-shadow)
+        }
+
+        [data-tooltip] {
+            position: relative
+        }
+
+        [data-tooltip]::after {
+            position: absolute;
+            top: calc(100% + .35rem);
+            left: 50%;
+            z-index: 110;
+            padding: .3rem .45rem;
+            border: 1px solid var(--text-main);
+            background: var(--text-main);
+            color: var(--bg-app);
+            content: attr(data-tooltip);
+            font-size: .7rem;
+            font-weight: 500;
+            line-height: 1.3;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateX(-50%);
+            transition: opacity 0s, visibility 0s
+        }
+
+        [data-tooltip]:hover::after,
+        [data-tooltip]:focus-visible::after {
+            opacity: 1;
+            visibility: visible
+        }
+
+        .chapter-card + .chapter-card {
+            margin-top: -1px
+        }
+
+        .metadata-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: .65rem;
+            font-weight: 500;
+            letter-spacing: .06em;
+            line-height: 1.3;
+            text-transform: uppercase
+        }
+
+        .metadata-pill::before {
+            width: .35rem;
+            height: .35rem;
+            background: var(--slate);
+            content: "";
+        }
+
+        .metadata-pill.is-behind::before {
+            background: var(--berry)
+        }
+
+        .chapter-meta {
+            flex: 0 0 5rem;
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: .68rem;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: .04em;
+            text-align: right
+        }
+
+        .chapter-progress {
+            flex-basis: 4rem
+        }
+
+        .topic-ledger {
+            min-width: 44rem
+        }
+
+        .topic-ledger-header,
+        .topic-row {
+            display: grid;
+            grid-template-columns: 4rem minmax(0, 1fr) 4rem 7rem 6.5rem 5rem;
+            align-items: baseline;
+            column-gap: .6rem
+        }
+
+        .topic-ledger-header {
+            padding: .55rem .25rem;
+            border-bottom: 1px solid var(--border-soft);
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: .62rem;
+            letter-spacing: .08em;
+            text-transform: uppercase
+        }
+
+        .topic-ledger-header span:nth-child(n+3) {
+            text-align: right
+        }
+
+        .topic-ledger-header span:last-child {
+            text-align: center
+        }
+
+        .topic-row {
+            min-height: 2.65rem;
+            padding: .45rem .25rem;
+            border-bottom: 1px solid var(--border-soft);
+            border-radius: 0;
+            font-size: .84rem;
+            transition: background-color .2s ease, opacity .25s ease
+        }
+
+        .topic-row:last-child {
+            border-bottom: 0
+        }
+
+        .topic-index,
+        .topic-date,
+        .topic-time {
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: .68rem;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: .03em;
+            white-space: nowrap
+        }
+
+        .topic-title-cell {
+            display: flex;
+            align-items: baseline;
+            min-width: 0;
+            gap: .45rem
+        }
+
+        .topic-name {
+            overflow: hidden;
+            min-width: 0;
+            color: var(--text-main);
+            font-family: "Lora", Georgia, serif;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .topic-name.is-complete {
+            color: var(--muted);
+            animation: topic-complete .3s ease both
+        }
+
+        .topic-leader {
+            flex: 1 1 auto;
+            min-width: .8rem;
+            border-bottom: 1px dotted var(--leader-dots);
+            transform: translateY(-.22rem)
+        }
+
+        .topic-time,
+        .topic-date {
+            text-align: right
+        }
+
+        .topic-status {
+            display: inline-flex;
+            align-items: baseline;
+            justify-self: end;
+            gap: .35rem;
+            width: 7rem;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: .65rem;
+            letter-spacing: .02em;
+            text-align: left;
+            white-space: nowrap
+        }
+
+        .topic-status-date {
+            display: contents
+        }
+
+        .topic-status:not(:disabled) {
+            cursor: pointer
+        }
+
+        .topic-status:not(:disabled):hover {
+            color: var(--text-main)
+        }
+
+        .topic-status:disabled {
+            opacity: 1
+        }
+
+        .topic-status-mark {
+            display: grid;
+            flex: 0 0 .65rem;
+            width: .65rem;
+            height: .65rem;
+            place-items: center;
+            border: 1px solid var(--text-muted);
+            color: var(--bg-surface);
+            font-size: .55rem;
+            line-height: 1
+        }
+
+        .topic-status-mark.is-in-progress {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary)
+        }
+
+        .topic-status-mark.is-complete {
+            border-color: var(--text-main);
+            background: var(--text-main)
+        }
+
+        .topic-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .2rem
+        }
+
+        .topic-actions .btn {
+            justify-content: center;
+            min-width: 2rem;
+            padding: .25rem;
+            border-color: transparent;
+            border-radius: 0;
+            box-shadow: none
+        }
+
+        .topic-actions .btn:hover {
+            border-color: var(--border-soft);
+            transform: none
+        }
+
+        .topic-actions [data-tooltip]::after {
+            right: 0;
+            left: auto;
+            transform: none
+        }
+
+        .topic-row:hover {
+            background: rgba(217, 160, 102, .08)
+        }
+
+        .dialog-card {
+            background: var(--bg-surface);
+            color: var(--text-main)
         }
 
         .btn {
@@ -73,31 +946,90 @@
             border: 1px solid var(--bd);
             font-size: 13px;
             font-weight: 500;
-            transition: .15s;
+            transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
             display: inline-flex;
             align-items: center;
             gap: .4rem
         }
 
-        .btn:hover {
+        .section-link.btn,
+        .sidebar-refresh.btn,
+        .btn[data-act="addc"],
+        .btn[data-act="teachername"],
+        .btn[data-act="emailteacher"],
+        .btn[data-act="ver"] {
+            border-radius: 0
+        }
 
-            background: #e3d4bb
+        .btn:hover {
+            background: #f3e8da;
+            border-color: #d1bca6;
+            transform: translateY(-1px)
+        }
+
+        .owner-mode-selector .btn,
+        .owner-mode-selector .btn:hover,
+        body[data-theme="dark"] #app .owner-mode-selector .btn,
+        body[data-theme="dark"] #app .owner-mode-selector .btn:hover {
+            border-color: transparent
+        }
+
+        .btn[data-act="addc"],
+        .btn[data-act="teachername"],
+        .btn[data-act="emailteacher"],
+        .btn[data-act="ver"] {
+            border-color: var(--edge-border);
+            box-shadow: 2px 2px 0 var(--edge-shadow);
+            transition: transform .1s ease, box-shadow .1s ease, background-color .1s ease, border-color .1s ease
+        }
+
+        .btn[data-act="addc"]:hover,
+        .btn[data-act="teachername"]:hover,
+        .btn[data-act="emailteacher"]:hover,
+        .btn[data-act="ver"]:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0 var(--edge-shadow)
+        }
+
+        .btn[data-act="addc"]:active,
+        .btn[data-act="teachername"]:active,
+        .btn[data-act="emailteacher"]:active,
+        .btn[data-act="ver"]:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--edge-shadow)
+        }
+
+        #app > header .header-action {
+            border-color: transparent
         }
 
         .pri {
-            background: var(--espresso);
-            border-color: #c49a4e;
-            color: #fffdf8;
-            box-shadow: 0 2px 8px rgba(36, 24, 17, .24)
+            background: var(--accent-action);
+            border-color: var(--accent-action);
+            color: var(--bg-surface);
+            box-shadow: 0 2px 8px rgba(90, 57, 40, .16)
         }
 
         .pri:hover {
-            background: var(--espresso-deep)
+            background: #754d34;
+            border-color: #754d34
+        }
+
+        .audit-close {
+            background: var(--espresso-deep);
+            border-color: var(--espresso-deep);
+            color: #fffdf8;
+            font-weight: 600
+        }
+
+        .audit-close:hover {
+            background: #5a3928;
+            border-color: #5a3928
         }
 
         .in {
             width: 100%;
-            background: #f3e8d4;
+            background: var(--bg-surface);
             border: 1px solid var(--bd);
             border-radius: 9px;
             padding: .5rem .7rem;
@@ -107,118 +1039,79 @@
 
         .in:focus {
             border-color: var(--gold);
-            outline: 2px solid rgba(167, 124, 50, .28);
+            outline: 2px solid rgba(166, 110, 56, .2);
             outline-offset: 1px
         }
 
         .auth-layout {
             position: relative;
             isolation: isolate;
-            min-height: 100vh;
+            overflow: hidden;
+            min-height: calc(100vh - 4.5rem);
             display: grid;
-            place-items: center;
-            padding: 1.5rem
-        }
-
-        .auth-layout::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            background:
-                radial-gradient(ellipse at 18% 24%, rgba(167, 124, 50, .38), transparent 38%),
-                radial-gradient(ellipse at 82% 72%, rgba(116, 61, 84, .3), transparent 42%),
-                radial-gradient(ellipse at 76% 18%, rgba(75, 97, 126, .28), transparent 36%);
-            background-size: 180% 180%;
-            animation: auth-ambience 18s ease-in-out infinite alternate
-        }
-
-        .auth-layout::after {
-            content: "";
-            position: absolute;
-            z-index: -1;
-            top: 50%;
-            left: 50%;
-            width: min(720px, 115vw);
-            aspect-ratio: 1;
-            border-radius: 50%;
-            pointer-events: none;
-            background: radial-gradient(circle, rgba(236, 212, 147, .72), rgba(167, 124, 50, .2) 42%, transparent 70%);
-            filter: blur(28px);
-            opacity: .8;
-            transform: translate(-50%, -50%);
-            animation: auth-halo 11s ease-in-out infinite alternate
+            place-items: start center;
+            padding: clamp(2rem, 7vh, 5rem) 1rem
         }
 
         .auth-art {
             position: absolute;
-            inset: 0;
             z-index: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            pointer-events: none
+            width: clamp(130px, 19vw, 250px);
+            height: auto;
+            overflow: visible;
+            color: var(--accent-primary);
+            opacity: .8;
+            pointer-events: none;
+            animation: auth-float 7s ease-in-out infinite alternate
         }
 
-        .auth-art .float-a {
-            animation: vector-drift 12s ease-in-out infinite alternate;
-            transform-box: fill-box;
-            transform-origin: center
+        .auth-art-left {
+            top: 34%;
+            left: max(1.25rem, calc(50% - 555px));
+            animation-delay: -2.5s
         }
 
-        .auth-art .float-b {
-            animation: vector-drift 16s ease-in-out -5s infinite alternate-reverse;
-            transform-box: fill-box;
-            transform-origin: center
+        .auth-art-right {
+            top: 46%;
+            right: max(1.25rem, calc(50% - 555px));
+            color: var(--berry);
+            animation-delay: -5s
         }
 
-        .auth-art .spin {
-            animation: vector-spin 36s linear infinite;
-            transform-box: fill-box;
-            transform-origin: center
+        .auth-art-small {
+            width: clamp(76px, 10vw, 128px);
+            opacity: .58;
+            animation-duration: 9s
         }
 
-        @keyframes auth-ambience {
-            from { background-position: 0% 15% }
-            to { background-position: 100% 85% }
+        .auth-art-cap {
+            bottom: 5%;
+            left: max(1.5rem, calc(50% - 465px));
+            color: var(--gold);
+            animation-delay: -6s
         }
 
-        @keyframes auth-halo {
-            from { opacity: .48; scale: .88 }
-            to { opacity: .9; scale: 1.08 }
+        .auth-art path,
+        .auth-art circle,
+        .auth-art ellipse,
+        .auth-art rect {
+            vector-effect: non-scaling-stroke
         }
 
         @keyframes auth-float {
-            0%, 100% {
-                transform: translateY(0);
-                box-shadow: 0 18px 56px rgba(36, 24, 17, .2), 0 0 24px rgba(167, 124, 50, .12)
-            }
-            50% {
-                transform: translateY(-5px);
-                box-shadow: 0 26px 64px rgba(36, 24, 17, .25), 0 0 48px rgba(167, 124, 50, .3)
-            }
-        }
-
-        @keyframes vector-drift {
-            from { transform: translate3d(0, -8px, 0) rotate(-3deg) }
-            to { transform: translate3d(0, 10px, 0) rotate(3deg) }
-        }
-
-        @keyframes vector-spin {
-            to { transform: rotate(360deg) }
+            from { transform: translate3d(0, -9px, 0) rotate(-4deg) }
+            to { transform: translate3d(0, 10px, 0) rotate(4deg) }
         }
 
         .auth-panel {
             position: relative;
             z-index: 1;
-            width: min(100%, 420px);
-            padding: 2rem;
-            background: linear-gradient(145deg, #f2e3c6, #dfc7a2);
-            border: 1px solid #c49a4e;
-            border-radius: 14px;
-            box-shadow: 0 18px 56px rgba(36, 24, 17, .2);
-            animation: auth-float 7s ease-in-out infinite
+            width: min(100%, 440px);
+            padding: 1.75rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--edge-border);
+            border-radius: 2px;
+            box-shadow: 3px 3px 0 var(--edge-shadow)
         }
 
         .auth-brand {
@@ -259,18 +1152,89 @@
             cursor: pointer
         }
 
+        .auth-panel .btn {
+            border-color: var(--edge-border);
+            border-radius: 2px;
+            box-shadow: 2px 2px 0 var(--edge-shadow);
+            transition: transform .1s ease, box-shadow .1s ease, background-color .1s ease, border-color .1s ease
+        }
+
+        .auth-panel .btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0 var(--edge-shadow)
+        }
+
+        .auth-panel .btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--edge-shadow)
+        }
+
         .theme-toggle {
             flex: 0 0 auto;
-            border-color: var(--bd);
-            background: rgba(255, 255, 255, .16);
+            border-color: transparent;
+            background: transparent;
             color: inherit
+        }
+
+        .theme-toggle:hover,
+        .theme-toggle:focus-visible {
+            border-color: var(--bd);
+            background: var(--bg-surface)
+        }
+
+        .settings-menu {
+            position: relative;
+            flex: 0 0 auto
+        }
+
+        .settings-trigger {
+            list-style: none;
+            cursor: pointer;
+            border-color: transparent;
+            background: transparent
+        }
+
+        .settings-menu[open] .settings-trigger {
+            border-color: var(--bd);
+            background: var(--bg-surface)
+        }
+
+        .settings-trigger::-webkit-details-marker {
+            display: none
+        }
+
+        .settings-dropdown {
+            position: absolute;
+            top: calc(100% + .5rem);
+            right: 0;
+            z-index: 40;
+            width: min(15rem, calc(100vw - 2rem));
+            padding: .4rem;
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            background: var(--bg-surface);
+            color: var(--text-main);
+            box-shadow: 0 12px 32px rgba(90, 57, 40, .18)
+        }
+
+        .settings-dropdown .settings-action {
+            width: 100%;
+            justify-content: flex-start;
+            border-color: transparent;
+            background: transparent;
+            text-align: left
+        }
+
+        .settings-dropdown .settings-action:hover {
+            background: var(--bg-app);
+            border-color: transparent
         }
 
         .auth-config {
             padding: .75rem;
             border: 1px solid var(--bd);
             border-radius: 8px;
-            background: #e3d6c1;
+            background: #f5f0e8;
             color: var(--muted);
             font-size: 12px
         }
@@ -284,11 +1248,20 @@
 
         .status-panel {
             width: min(100%, 440px);
-            padding: 2rem;
-            background: linear-gradient(145deg, #f2e3c6, #dfc7a2);
-            border: 1px solid #c49a4e;
-            border-radius: 14px;
-            box-shadow: 0 18px 56px rgba(36, 24, 17, .2)
+            padding: 1.5rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--bd);
+            border-radius: 2px;
+            box-shadow: none
+        }
+
+        .username-panel h1 {
+            font-family: "Lora", Georgia, serif
+        }
+
+        .username-panel .btn {
+            width: 100%;
+            justify-content: center
         }
 
         .status-spinner {
@@ -309,21 +1282,6 @@
             color: var(--ink)
         }
 
-        .trk {
-            height: 8px;
-            border-radius: 9px;
-            background: #d5c6ad;
-            overflow: hidden;
-            position: relative
-        }
-
-        .bar {
-            height: 100%;
-            border-radius: 9px;
-            background: linear-gradient(90deg, var(--espresso), #c39a4e);
-            transition: width .9s cubic-bezier(.2, .8, .2, 1)
-        }
-
         .fade,
         .pop {
             animation: fade .3s ease
@@ -338,7 +1296,7 @@
 
         button:focus-visible,
         a:focus-visible {
-            outline: 2px solid #d5b66e;
+            outline: 2px solid #c8956c;
             outline-offset: 2px
         }
 
@@ -347,15 +1305,20 @@
         }
 
         #app > header {
-            background: linear-gradient(110deg, #241811, #3a281e 58%, #745039) !important;
-            border-bottom: 2px solid #c49a4e;
-            color: #fffdf8;
-            box-shadow: 0 5px 18px rgba(36, 24, 17, .28)
+            background: color-mix(in srgb, var(--bg-app) 84%, var(--bg-surface)) !important;
+            border-bottom: 1px solid var(--bd);
+            color: var(--ink);
+            box-shadow: 0 1px 14px color-mix(in srgb, var(--text-main) 4%, transparent);
+            transition: transform .24s ease
+        }
+
+        #app > header.header-hidden {
+            transform: translateY(calc(-100% - 1px))
         }
 
         #app > header .text-zinc-400,
         #app > header .text-zinc-500 {
-            color: #e9dec9
+            color: var(--text-muted)
         }
 
         #app > header [class~="bg-white/5"] {
@@ -364,22 +1327,26 @@
         }
 
         #app > header [class~="bg-indigo-500"] {
-            background-color: var(--gold-light);
-            color: var(--espresso-deep)
+            background-color: var(--accent-action);
+            color: #fff
         }
 
         #app .text-zinc-300,
         #app .text-zinc-400,
         #app .text-zinc-500 {
-            color: var(--muted)
+            color: var(--text-muted)
         }
 
         #app .text-zinc-600 {
-            color: #65564c
+            color: var(--text-muted)
+        }
+
+        #app .text-zinc-700 {
+            color: var(--text-main)
         }
 
         #app .text-white {
-            color: #fffdf8
+            color: var(--bg-surface)
         }
 
         #app .text-indigo-400 {
@@ -409,8 +1376,9 @@
         }
 
         #app [class~="bg-indigo-500"] {
-            background: linear-gradient(135deg, var(--walnut), var(--espresso));
-            box-shadow: inset 0 -3px 0 #d6b66e, 0 4px 12px rgba(36, 24, 17, .2)
+            background: var(--accent-action);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(140, 94, 60, .12)
         }
 
         #app [class~="from-indigo-500"] {
@@ -451,17 +1419,17 @@
         }
 
         #app [class~="bg-white/70"] {
-            background-color: rgba(183, 151, 90, .62)
+            background-color: rgba(140, 106, 83, .28)
         }
 
         #app [class~="border-white/5"],
         #app [class~="border-white/10"] {
-            border-color: #ded8c9
+            border-color: var(--bd)
         }
 
         #modal [class~="bg-zinc-900"],
         #toast [class~="bg-zinc-800"] {
-            background-color: #f2e4c9;
+            background-color: var(--bg-surface);
             box-shadow: 0 10px 32px rgba(36, 24, 17, .22)
         }
 
@@ -469,12 +1437,80 @@
             color: var(--ink)
         }
 
+        .toast-item {
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+            border-color: #c8956c;
+            background: var(--bg-surface);
+            color: var(--ink);
+            box-shadow: 0 8px 24px rgba(90, 57, 40, .14)
+        }
+
+        .toast-item [data-lucide] {
+            color: var(--walnut);
+            flex: 0 0 auto
+        }
+
+        .unit-heading {
+            font-family: "Fraunces", Georgia, serif;
+            color: var(--espresso-deep);
+            font-size: 1.05rem
+        }
+
+        .chapter-toggle {
+            transition: background-color .18s ease
+        }
+
+        .chapter-toggle:hover {
+            background: rgba(217, 160, 102, .12)
+        }
+
+        .topic-name.is-complete .topic-strike path {
+            animation: draw-topic-strike .38s cubic-bezier(.2, .8, .2, 1) both
+        }
+
+        .topic-check {
+            animation: check-pop .28s cubic-bezier(.2, .8, .2, 1) both
+        }
+
+        @keyframes check-pop {
+            from { opacity: 0; transform: scale(.55) }
+            to { opacity: 1; transform: scale(1) }
+        }
+
+        @keyframes topic-complete {
+            from { opacity: .65 }
+            to { opacity: 1 }
+        }
+
+        @keyframes draw-topic-strike {
+            to { stroke-dashoffset: 0 }
+        }
+
+        .empty-state {
+            display: flex;
+            align-items: flex-start;
+            gap: .85rem;
+            padding: 1.2rem;
+            border: 1px dashed #d1bca6;
+            border-radius: 16px;
+            background: rgba(255, 253, 250, .72);
+            color: var(--muted)
+        }
+
+        .empty-state > [data-lucide] {
+            color: var(--walnut);
+            flex: 0 0 auto;
+            margin-top: .1rem
+        }
+
         #modal [class~="bg-white"] {
-            background-color: #edddbd
+            background-color: var(--bg-surface)
         }
 
         #modal [class~="text-zinc-900"] {
-            color: var(--ink)
+            color: var(--text-main)
         }
 
         #modal [class~="text-zinc-500"] {
@@ -482,19 +1518,19 @@
         }
 
         #modal [class~="border-zinc-800"] {
-            border-color: #8d672a
+            border-color: var(--accent-primary)
         }
 
         #modal [class~="bg-zinc-100"] {
-            background-color: #dfc9a7
+            background-color: var(--bg-app)
         }
 
         #modal [class~="border-zinc-300"] {
-            border-color: #c6b293
+            border-color: var(--border-soft)
         }
 
         #modal [class~="border-zinc-300"] th {
-            background-color: #dfc9a7
+            background-color: var(--bg-app)
         }
 
         #modal [class~="text-red-600"] {
@@ -507,31 +1543,45 @@
 
         body[data-theme="dark"] {
             color-scheme: dark;
-            --bg: #211d18;
-            --card: rgba(44, 39, 33, .97);
-            --bd: #625544;
-            --ink: #f3eadc;
-            --muted: #c6b8a4;
-            --espresso: #a77c32;
-            --espresso-deep: #f3eadc;
-            --walnut: #d7b978;
-            --gold: #d6b66e;
-            --gold-light: #ecd493;
-            --berry: #e6a8b8;
-            --berry-soft: rgba(116, 61, 84, .32);
-            --slate: #afc8e3;
-            --slate-soft: rgba(75, 97, 126, .34);
+            --bg-app: #28231f;
+            --bg-surface: #302a24;
+            --text-main: #eee5d8;
+            --text-muted: #b7a998;
+            --accent-primary: #d0a873;
+            --border-soft: #55483b;
+            --edge-border: #806b56;
+            --edge-shadow: #17120e;
+            --leader-dots: #756653;
+            --accent-action: var(--accent-primary);
+            --bg: var(--bg-app);
+            --card: var(--bg-surface);
+            --bd: var(--border-soft);
+            --ink: var(--text-main);
+            --muted: var(--text-muted);
+            --espresso: #d0a873;
+            --espresso-deep: #eee5d8;
+            --walnut: var(--text-muted);
+            --gold: var(--accent-primary);
+            --gold-light: #e0c397;
+            --berry: #d9a394;
+            --berry-soft: rgba(145, 75, 66, .2);
+            --slate: #d0b98e;
+            --slate-soft: rgba(125, 99, 60, .22);
             background:
-                radial-gradient(820px 500px at 90% -12%, rgba(167, 124, 50, .14), transparent 68%),
-                radial-gradient(760px 520px at -12% 45%, rgba(116, 61, 84, .12), transparent 72%),
-                linear-gradient(135deg, #211d18, #151310);
+                radial-gradient(820px 500px at 92% -12%, rgba(208, 168, 115, .055), transparent 66%),
+                radial-gradient(760px 520px at -12% 45%, rgba(116, 80, 57, .07), transparent 72%),
+                var(--bg-app);
             color: var(--ink)
         }
 
         body[data-theme="dark"] .card {
-            background: linear-gradient(145deg, #332e27, var(--card));
+            background: var(--card);
             border-color: var(--bd);
-            box-shadow: 0 8px 22px rgba(0, 0, 0, .28), 0 1px 3px rgba(0, 0, 0, .22)
+            box-shadow: 3px 3px 0 var(--edge-shadow)
+        }
+
+        body[data-theme="dark"] .card:not(.dialog-card):not(.toast-item) {
+            border-color: var(--edge-border)
         }
 
         body[data-theme="dark"] .btn {
@@ -540,61 +1590,126 @@
         }
 
         body[data-theme="dark"] .btn:hover {
-            background: #40382e
+            background: #3b332b;
+            border-color: #806b56
+        }
+
+        body[data-theme="dark"] .section-link,
+        body[data-theme="dark"] .sidebar-refresh {
+            border-color: var(--edge-border);
+            box-shadow: 2px 2px 0 var(--edge-shadow)
+        }
+
+        body[data-theme="dark"] .section-link:hover,
+        body[data-theme="dark"] .sidebar-refresh:hover {
+            box-shadow: 3px 3px 0 var(--edge-shadow)
+        }
+
+        body[data-theme="dark"] .section-link:active,
+        body[data-theme="dark"] .sidebar-refresh:active {
+            box-shadow: 1px 1px 0 var(--edge-shadow)
+        }
+
+        body[data-theme="dark"] #app > header .header-action {
+            border-color: transparent
+        }
+
+        body[data-theme="dark"] .audit-close {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: #282019
+        }
+
+        body[data-theme="dark"] .audit-close:hover {
+            background: #dfbd8e;
+            border-color: #dfbd8e
         }
 
         body[data-theme="dark"] .pri,
         body[data-theme="dark"] .pri:hover {
-            background: linear-gradient(135deg, #745039, #4a3525);
-            border-color: #b99553;
-            color: #fffdf8
+            background: var(--accent-action);
+            border-color: var(--accent-action);
+            color: #282019;
+            box-shadow: 2px 2px 0 var(--edge-shadow)
         }
 
         body[data-theme="dark"] .in,
         body[data-theme="dark"] select option {
-            background-color: #29251f;
+            background-color: #28231f;
+            border-color: var(--border-soft);
             color: var(--ink)
         }
 
         body[data-theme="dark"] .auth-panel,
         body[data-theme="dark"] .status-panel {
-            background: linear-gradient(145deg, #332e27, #24211c);
-            border-color: #625544;
+            background: var(--bg-surface);
+            border-color: var(--edge-border);
             color: var(--ink);
-            box-shadow: 0 18px 56px rgba(0, 0, 0, .42), 0 0 36px rgba(167, 124, 50, .12)
+            box-shadow: 3px 3px 0 var(--edge-shadow)
         }
 
         body[data-theme="dark"] .auth-brand {
             color: var(--ink)
         }
 
+        body[data-theme="dark"] .auth-art {
+            color: var(--gold-light);
+            opacity: .72
+        }
+
+        @media (max-width: 767px) {
+            .auth-art {
+                width: clamp(90px, 25vw, 145px);
+                opacity: .52
+            }
+
+            .auth-art-left {
+                top: auto;
+                bottom: 1rem;
+                left: 2%
+            }
+
+            .auth-art-right {
+                top: 1rem;
+                right: 2%
+            }
+
+            .auth-art-small {
+                display: none
+            }
+        }
+
         body[data-theme="dark"] .auth-config {
-            background: #3a332a;
-            border-color: #625544;
+            background: #393128;
+            border-color: var(--border-soft);
             color: var(--muted)
         }
 
         body[data-theme="dark"] #app > header {
-            background: linear-gradient(110deg, #171512, #252019 58%, #493722) !important;
-            border-bottom-color: #94743e;
+            background: color-mix(in srgb, var(--bg-app) 84%, var(--bg-surface)) !important;
+            border-bottom-color: var(--border-soft);
             color: var(--ink);
-            box-shadow: 0 5px 18px rgba(0, 0, 0, .4)
+            box-shadow: 0 1px 14px rgba(0, 0, 0, .12)
         }
 
         body[data-theme="dark"] #app > header .text-zinc-400,
         body[data-theme="dark"] #app > header .text-zinc-500 {
-            color: #d0c3af
+            color: var(--text-muted)
         }
 
         body[data-theme="dark"] #app .text-zinc-300,
         body[data-theme="dark"] #app .text-zinc-400,
         body[data-theme="dark"] #app .text-zinc-500,
         body[data-theme="dark"] #modal [class~="text-zinc-500"] {
-            color: #c6b8a4
+            color: var(--text-muted)
         }
 
         body[data-theme="dark"] #app .text-zinc-600 {
-            color: #b7aa97
+            color: var(--text-muted)
+        }
+
+        body[data-theme="dark"] #app .text-zinc-700 {
+            color: var(--text-main)
         }
 
         body[data-theme="dark"] #app .text-red-400,
@@ -604,95 +1719,84 @@
 
         body[data-theme="dark"] #app .text-emerald-400,
         body[data-theme="dark"] #app [class~="text-emerald-400"] {
-            color: #b6cce3
+            color: #d0b98e
         }
 
         body[data-theme="dark"] #app .text-amber-400 {
-            color: #ecd493
+            color: #e0c397
         }
 
         body[data-theme="dark"] #app [class~="bg-white/5"],
         body[data-theme="dark"] #app [class~="bg-white/10"] {
-            background-color: rgba(255, 255, 255, .07)
+            background-color: rgba(231, 229, 222, .035)
         }
 
         body[data-theme="dark"] #app [class~="hover:bg-white/5"]:hover,
         body[data-theme="dark"] #app [class~="hover:bg-white/10"]:hover {
-            background-color: rgba(255, 255, 255, .12)
+            background-color: rgba(231, 229, 222, .075)
         }
 
         body[data-theme="dark"] #app [class~="bg-indigo-500"] {
-            background: linear-gradient(135deg, #745039, #4a3525);
-            box-shadow: inset 0 -3px 0 #d6b66e, 0 4px 12px rgba(0, 0, 0, .3)
+            background: var(--accent-action);
+            color: #282019;
+            box-shadow: 2px 2px 0 var(--edge-shadow)
         }
 
         body[data-theme="dark"] #app [class~="bg-red-500/15"] {
-            background-color: rgba(116, 61, 84, .32)
+            background-color: var(--berry-soft)
         }
 
         body[data-theme="dark"] #app [class~="border-red-500/30"] {
-            border-color: #80515e
+            border-color: #79564b
         }
 
         body[data-theme="dark"] #app [class~="bg-emerald-500/15"] {
-            background-color: rgba(75, 97, 126, .34)
+            background-color: var(--slate-soft)
         }
 
         body[data-theme="dark"] #app [class~="border-emerald-500/30"] {
-            border-color: #50647b
+            border-color: #746348
         }
 
         body[data-theme="dark"] #app [class~="bg-emerald-400"] {
-            background-color: var(--slate)
+            background-color: #b49b6d
         }
 
         body[data-theme="dark"] #app [class~="bg-white/70"] {
-            background-color: rgba(255, 255, 255, .58)
+            background-color: rgba(208, 168, 115, .46)
         }
 
         body[data-theme="dark"] #app [class~="border-white/5"],
         body[data-theme="dark"] #app [class~="border-white/10"] {
-            border-color: rgba(255, 255, 255, .14)
-        }
-
-        body[data-theme="dark"] .trk {
-            background: #4a4237
-        }
-
-        body[data-theme="dark"] #app svg circle[stroke="#d5c6ad"] {
-            stroke: #4a4237
-        }
-
-        body[data-theme="dark"] #app svg text[fill="#3a281e"] {
-            fill: #f3eadc
+            border-color: var(--border-soft)
         }
 
         body[data-theme="dark"] #modal [class~="bg-zinc-900"],
         body[data-theme="dark"] #toast [class~="bg-zinc-800"] {
-            background-color: #332e27;
+            background-color: var(--bg-surface);
             color: var(--ink);
-            box-shadow: 0 10px 32px rgba(0, 0, 0, .42)
+            box-shadow: 0 10px 32px rgba(0, 0, 0, .35)
         }
 
         body[data-theme="dark"] #modal [class~="bg-white"] {
-            background-color: #29251f
+            background-color: var(--bg-app)
         }
 
         body[data-theme="dark"] #modal [class~="text-zinc-900"] {
-            color: var(--ink)
+            color: var(--text-main)
         }
 
         body[data-theme="dark"] #modal [class~="border-zinc-800"] {
-            border-color: #625544
+            border-color: var(--border-soft)
         }
 
         body[data-theme="dark"] #modal [class~="bg-zinc-100"],
         body[data-theme="dark"] #modal [class~="border-zinc-300"] th {
-            background-color: #3a332a
+            background-color: var(--bg-app)
         }
 
         body[data-theme="dark"] #modal [class~="border-zinc-300"] {
-            border-color: #625544
+            border-color: var(--border-soft)
         }
 
         body[data-theme="dark"] #modal [class~="text-red-600"] {
@@ -700,7 +1804,20 @@
         }
 
         body[data-theme="dark"] #modal [class~="text-emerald-700"] {
-            color: #b6cce3
+            color: var(--slate)
+        }
+
+        body[data-theme="dark"] .toast-item {
+            background: var(--bg-surface);
+            border-color: #795b3f;
+            color: var(--ink);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .35)
+        }
+
+        body[data-theme="dark"] .empty-state {
+            background: var(--bg-surface);
+            border: 1px dashed var(--border-soft);
+            border-radius: 2px
         }
 
         @media(prefers-reduced-motion:reduce) {
@@ -742,25 +1859,27 @@
         const ROLE = {
             hod: 'HOD',
             teacher: 'Teacher',
-            principal: 'Principal'
+            principal: 'Principal',
+            owner: 'Owner'
         };
+        const OWNER_VIEWS = ['hod', 'teacher', 'principal'];
         const NAV = {
             hod: [
-                ['planning', 'Planning', 'clipboard-list'],
+                ['overview', 'Overview', 'layout-dashboard'],
                 ['tracker', 'Curriculum', 'book-open'],
-                ['audit', 'Audit log', 'shield-check'],
-                ['overview', 'Overview', 'layout-dashboard']
+                ['planning', 'Planning', 'clipboard-list'],
+                ['audit', 'Audit log', 'shield-check']
             ],
             teacher: [
                 ['tracker', 'My curriculum', 'book-open']
             ],
             principal: [
                 ['overview', 'Overview', 'layout-dashboard'],
+                ['tracker', 'Curriculum', 'book-open'],
                 ['audit', 'Audit log', 'shield-check']
             ]
         };
         const $ = s => document.querySelector(s),
-            A = () => [...document.querySelectorAll('[data-w],[data-o]')],
             esc = s => String(s ?? '').replace(/[&<>"]/g, m => ({
                 '&': '&amp;',
                 '<': '&lt;',
@@ -777,17 +1896,20 @@
 
         let S = {
                 role: 'principal',
+                accountRole: 'principal',
                 tab: 'overview',
                 courses: [],
                 log: [],
-                rem: {}
+                username: ''
             },
             ACTIVE_USER_ID = null,
             CURRENT_USER = null,
             CURRENT_SESSION = null,
             AUTH_MODE = 'signin',
             THEME_STORAGE_KEY = 'syllatracker-theme';
-        let THEME = 'light';
+        let THEME = 'light',
+            USERNAME_SCHEMA_READY = true,
+            USERNAME_MIGRATION_WARNING_SHOWN = false;
         const U = {
                 g: 0,
                 f: 'All',
@@ -820,28 +1942,55 @@
         };
 
         const refreshWorkspace = async () => {
-            await loadUserState(CURRENT_USER.id, S.role);
+            await loadUserState(CURRENT_USER.id, S.accountRole);
             render()
         };
 
         function renderAuth(message = '', sessionUser = null, isError = false) {
             const signup = AUTH_MODE === 'signup';
             const configMessage = !authClient ? (supabaseConfigured ? 'The authentication library did not load. Check your connection and reload.' : 'To enable account access, add your Supabase project URL and publishable key in the page configuration.') : '';
-            const artGroup = (animation, centerX, centerY, spreadX, spreadY, artwork) => {
-                const offsetX = Math.round((Math.random() * 2 - 1) * spreadX),
-                    offsetY = Math.round((Math.random() * 2 - 1) * spreadY),
-                    scale = (0.56 + Math.random() * 0.2).toFixed(2),
-                    rotation = Math.round((Math.random() * 2 - 1) * 12);
-                return `<g transform="translate(${offsetX} ${offsetY}) translate(${centerX} ${centerY}) rotate(${rotation}) scale(${scale}) translate(${-centerX} ${-centerY})"><g class="${animation}" ${artwork}</g></g>`
-            };
-            const art = `<svg class="auth-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${artGroup('float-a', 230, 285, 65, 55, 'fill="none" stroke="#745039" stroke-width="2"><path d="M92 256c42-94 141-137 229-100s124 142 83 224-139 115-226 75" opacity=".48"/><path d="M111 264c39-76 119-110 191-80s100 112 66 179-113 94-185 62" opacity=".3"/><circle cx="298" cy="199" r="6" fill="#a77c32" stroke="none"/><circle cx="153" cy="422" r="4" fill="#743d54" stroke="none"/>')}${artGroup('float-b', 1220, 270, 55, 55, 'fill="none" stroke="#743d54" stroke-width="2"><path d="M1132 163c58-41 136-27 177 31s27 136-31 177-136 27-177-31" opacity=".45"/><path d="M1159 181c44-31 103-21 134 23s21 103-23 134-103 21-134-23" opacity=".3"/><path d="m1305 226 10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z" fill="#ecd493" fill-opacity=".72" stroke="#a77c32"/><circle cx="1114" cy="390" r="5" fill="#4b617e" stroke="none"/>')}${artGroup('spin', 1150, 700, 70, 65, 'fill="none" stroke="#4b617e" stroke-width="2"><circle cx="1150" cy="700" r="95" stroke-dasharray="2 13" opacity=".55"/><circle cx="1150" cy="700" r="71" stroke-dasharray="72 18 8 18" opacity=".36"/><path d="m1219 632 18-18m-175 170-18 18" stroke-linecap="round" opacity=".62"/>')}${artGroup('float-a', 400, 700, 65, 55, 'fill="none" stroke="#a77c32" stroke-width="2"><path d="M245 690c35-30 70-30 105 0s70 30 105 0 70-30 105 0" opacity=".48"/><path d="M275 724c30-25 60-25 90 0s60 25 90 0 60-25 90 0" opacity=".3"/><circle cx="268" cy="638" r="5" fill="#743d54" stroke="none"/><circle cx="583" cy="763" r="4" fill="#4b617e" stroke="none"/>')}</svg>`;
-            $('#app').innerHTML = `<main class="auth-layout">${art}<section class="auth-panel"><div class="auth-brand mb-8"><img class="auth-mark" src="best.png" alt=""><span class="brand-name">syllatracker</span></div><h1 class="text-2xl font-semibold mb-2">${signup?'Create your account':'Welcome back'}</h1><p class="text-sm text-zinc-500 mb-6">${signup?'Sign up with your school email to request access.':'Sign in to continue to your syllabus workspace.'}</p>${configMessage?`<div class="auth-config mb-4">${esc(configMessage)}</div>`:''}<form id="auth-form" class="grid gap-3"><label class="text-sm font-medium" for="auth-email">Email</label><input class="in" id="auth-email" name="email" type="email" autocomplete="email" required><label class="text-sm font-medium" for="auth-password">Password</label><input class="in" id="auth-password" name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="8" required><div id="auth-message" class="auth-message ${isError?'error':''}" role="status" aria-live="polite">${esc(message)}</div><button class="btn pri w-full justify-center" type="submit" ${authClient?'':'disabled'}>${signup?'Create account':'Sign in'}</button></form><div class="mt-5 text-sm text-center">${signup?'Already have an account?':'New to syllatracker?'} <button class="auth-switch" type="button" data-auth-action="toggle">${signup?'Sign in':'Create account'}</button></div>${sessionUser?`<button class="btn w-full justify-center mt-4" type="button" data-auth-action="signout">${ic('log-out')} Sign out</button>`:''}<p class="text-xs text-zinc-500 mt-6">Your role must be assigned by an administrator before you can access the workspace.</p></section></main>`;
+            const authArt = `<svg class="auth-art auth-art-left" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
+                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                        <ellipse cx="110" cy="110" rx="76" ry="38" transform="rotate(-32 110 110)" opacity=".5"/>
+                        <ellipse cx="110" cy="110" rx="48" ry="82" transform="rotate(28 110 110)" opacity=".34"/>
+                        <circle cx="110" cy="110" r="28" opacity=".7"/>
+                        <path d="M110 65v17m0 56v17m45-45h-17m-56 0H65m77.8-32.8-12 12m-41.6 41.6-12 12m65.6 0-12-12m-41.6-41.6-12-12"/>
+                        <path d="m110 91 5.5 13.5L129 110l-13.5 5.5L110 129l-5.5-13.5L91 110l13.5-5.5z" fill="currentColor" fill-opacity=".16"/>
+                        <circle cx="39" cy="71" r="4" fill="currentColor"/>
+                        <circle cx="174" cy="153" r="3" fill="currentColor"/>
+                        <path d="m171 49 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="currentColor" fill-opacity=".35"/>
+                    </g>
+                </svg>
+                <svg class="auth-art auth-art-right" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
+                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">
+                        <path d="M26 70c30-12 58-9 84 7v96c-25-16-53-20-84-7z" fill="currentColor" fill-opacity=".08"/>
+                        <path d="M194 70c-30-12-58-9-84 7v96c25-16 53-20 84-7z" fill="currentColor" fill-opacity=".12"/>
+                        <path d="M110 77v96M41 91c20-5 38-2 53 7m-53 9c20-5 38-2 53 7m-53 9c16-4 30-3 43 2m94-34c-20-5-38-2-53 7m53 9c-20-5-38-2-53 7m53 9c-16-4-30-3-43 2"/>
+                        <path d="M47 186h126" opacity=".55"/>
+                        <path d="m177 36 4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="currentColor" fill-opacity=".3"/>
+                        <circle cx="40" cy="48" r="3" fill="currentColor"/>
+                        <circle cx="190" cy="137" r="4" fill="currentColor"/>
+                    </g>
+                </svg>
+                </svg>`;
+            const capArt = `<svg class="auth-art auth-art-small auth-art-cap" viewBox="0 0 140 120" aria-hidden="true" focusable="false">
+                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+                        <path d="m15 43 55-25 55 25-55 25z" fill="currentColor" fill-opacity=".12"/>
+                        <path d="M36 53v25c20 17 48 17 68 0V53M125 44v33"/>
+                        <circle cx="125" cy="81" r="3.5" fill="currentColor"/>
+                        <circle cx="28" cy="91" r="3" fill="currentColor"/>
+                    </g>
+                </svg>`;
+            const pageArt = `${authArt}${capArt}`;
+            $('#app').innerHTML = `<header class="sticky top-0 z-30 backdrop-blur bg-[#09090b]/80 border-b border-white/10"><div class="flex flex-wrap items-center gap-3 px-4 py-3"><div class="flex items-center gap-1 font-semibold"><img class="w-7 h-7 rounded-lg object-cover object-center" src="best.png" alt=""><span class="brand-name">syllatracker</span></div><div class="flex items-center gap-3 ml-auto">${themeToggle()}</div></div></header>
+                <main class="auth-layout">${pageArt}<section class="auth-panel"><h1 class="text-2xl font-semibold mb-2">${signup?'Create your account':'Welcome back'}</h1><p id="auth-description" class="text-sm text-zinc-500 mb-6">${signup?'Sign up with your school email to request access.':'Sign in to continue to your syllabus workspace.'}</p>${configMessage?`<div class="auth-config mb-4">${esc(configMessage)}</div>`:''}<form id="auth-form" class="grid gap-3">${signup?`<label class="text-sm font-medium" for="auth-username">Username</label><input class="in" id="auth-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" title="Use 3–24 letters, numbers, or underscores" required><p class="text-xs text-zinc-500">This name appears in activity notifications.</p>`:''}<label class="text-sm font-medium" for="auth-email">Email</label><input class="in" id="auth-email" name="email" type="email" autocomplete="email" required><label class="text-sm font-medium" for="auth-password">Password</label><input class="in" id="auth-password" name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="8" required><div id="auth-message" class="auth-message ${isError?'error':''}" role="status" aria-live="polite">${esc(message)}</div><button class="btn pri w-full justify-center" type="submit" ${authClient?'':'disabled'}>${signup?'Create account':'Sign in'}</button></form><div class="mt-5 text-sm text-center">${signup?'Already have an account?':'New to syllatracker?'} <button class="auth-switch" type="button" data-auth-action="toggle">${signup?'Sign in':'Create account'}</button></div>${sessionUser?`<button class="btn w-full justify-center mt-4" type="button" data-auth-action="signout">${ic('log-out')} Sign out</button>`:''}<p id="auth-footnote" class="text-xs text-zinc-500 mt-6">Your role must be assigned by an administrator before you can access the workspace.</p></section></main>`;
             const panel = $('#app .auth-panel'),
-                [authDescription, authFootnote] = panel.querySelectorAll('p');
-            panel.querySelector('.auth-brand').insertAdjacentHTML('beforeend', themeToggle());
+                authDescription = panel.querySelector('#auth-description'),
+                authFootnote = panel.querySelector('#auth-footnote');
             panel.querySelector('h1').textContent = signup ? 'Request access' : 'Welcome back';
             authDescription.textContent = signup ? 'Create an account with your school email to request access to Syllatracker.' : 'Sign in to continue to your syllabus workspace.';
-            authFootnote.textContent = signup ? 'Need help with approval? Contact your school Syllatracker administrator.' : 'New accounts need approval from your school administrator.';
+            authFootnote.textContent = signup ? 'Need help with approval? Contact your school Syllatracker administrator.' : '';
+            authFootnote.hidden = !signup;
             panel.querySelector('[data-auth-action="toggle"]').textContent = signup ? 'Sign in' : 'Request access';
             panel.querySelector('#auth-form [type="submit"]').textContent = signup ? 'Create account & request access' : 'Sign in';
             if (signup) {
@@ -866,16 +2015,33 @@
             window.lucide && lucide.createIcons()
         }
 
+        function renderUsernameSetup(message = '') {
+            const suggestedUsername = CURRENT_USER?.user_metadata?.username || '';
+            $('#app').innerHTML = `<main class="status-layout"><section class="status-panel username-panel"><div class="flex justify-between items-center mb-8"><div class="auth-brand"><img class="auth-mark" src="best.png" alt=""><span class="brand-name">syllatracker</span></div>${themeToggle()}</div><h1 class="text-2xl font-semibold mb-2">Choose a username</h1><p class="text-sm text-zinc-500 mb-6">Your username appears beside your activity in notifications. Use 3–24 letters, numbers, or underscores.</p><form id="username-form" class="grid gap-3"><label class="text-sm font-medium" for="profile-username">Username</label><input class="in" id="profile-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" title="Use 3–24 letters, numbers, or underscores" value="${esc(suggestedUsername)}" required><div id="username-message" class="auth-message ${message?'error':''}" role="status" aria-live="polite">${esc(message)}</div><button class="btn pri" type="submit">Save username</button></form><button class="btn mt-4" type="button" data-auth-action="signout">${ic('log-out')} Sign out</button></section></main>`;
+            window.lucide && lucide.createIcons()
+        }
+
         async function loadUserState(userId, role) {
             const [courses, activity] = await Promise.all([
                 queryRows('courses', q => q.select('id,name,grade,faculty,teacher_id,teacher_name,pace').order('created_at')),
                 queryRows('activity_log', q => q.select('course_id,actor_id,event_type,details,created_at').order('created_at', { ascending: false }).limit(30))
             ]);
+            const actorIds = [...new Set(activity.map(row => row.actor_id).filter(id => id && id !== userId))];
+            let actorUsernames = new Map();
+            if (actorIds.length && USERNAME_SCHEMA_READY) {
+                try {
+                    const { data: usernames, error } = await authClient.rpc('get_usernames', { p_user_ids: actorIds });
+                    if (error) throw error;
+                    actorUsernames = new Map((usernames || []).map(profile => [profile.id, profile.username]))
+                } catch (error) {
+                    console.error('Could not load activity usernames.', error);
+                    toast('Activity usernames could not be loaded.')
+                }
+            }
             const courseIds = courses.map(c => c.id);
-            const [units, reminders] = courseIds.length ? await Promise.all([
-                queryRows('course_units', q => q.select('id,course_id,name,sort_order').in('course_id', courseIds).order('sort_order')),
-                queryRows('course_reminders', q => q.select('course_id,sent_at').in('course_id', courseIds).order('sent_at', { ascending: false }))
-            ]) : [[], []];
+            const units = courseIds.length
+                ? await queryRows('course_units', q => q.select('id,course_id,name,sort_order').in('course_id', courseIds).order('sort_order'))
+                : [];
             const unitIds = units.map(u => u.id);
             const chapters = unitIds.length ? await queryRows('chapters', q => q.select('id,unit_id,title,teaching_hours,sort_order').in('unit_id', unitIds).order('sort_order')) : [];
             const chapterIds = chapters.map(ch => ch.id);
@@ -921,12 +2087,6 @@
                 unitsByCourse.set(row.course_id, list)
             });
             const eventKinds = { topic_started: 1, topic_completed: 2, course_created: 3, reminder_sent: 3, topic_verified: 3 };
-            const reminderByCourse = {};
-            reminders.forEach(row => {
-                if (!reminderByCourse[row.course_id]) reminderByCourse[row.course_id] = new Date(row.sent_at).getTime()
-            });
-            S.role = role;
-            S.tab = NAV[role][0][0];
             S.courses = courses.map(row => ({
                 id: row.id,
                 name: row.name,
@@ -939,12 +2099,11 @@
                 units: unitsByCourse.get(row.id) || []
             }));
             S.log = activity.map(row => ({
-                w: row.actor_id === userId ? CURRENT_USER.email : 'User ' + row.actor_id.slice(0, 8),
+                w: row.actor_id === userId ? S.username : actorUsernames.get(row.actor_id) || 'Username unavailable',
                 m: row.details,
                 k: eventKinds[row.event_type] || 3,
                 t: new Date(row.created_at).getTime()
             }));
-            S.rem = reminderByCourse
         }
 
         async function enterWorkspace(session) {
@@ -955,10 +2114,44 @@
             try {
                 const { data: profile, error } = await authClient.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
                 if (error) throw error;
-                if (!profile || !NAV[profile.role]) {
+                if (!profile || !Object.hasOwn(ROLE, profile.role)) {
                     renderAuth('Your access request is received. A school administrator must approve your account and assign a role before you can access the workspace.', session.user);
                     return
                 }
+                S.accountRole = profile.role;
+                S.role = profile.role === 'owner' ? 'principal' : profile.role;
+                S.tab = NAV[S.role][0][0];
+                let username = '';
+                try {
+                    const { data: usernameProfile, error: usernameError } = await authClient.from('profiles').select('username').eq('id', session.user.id).maybeSingle();
+                    if (usernameError) throw usernameError;
+                    username = usernameProfile?.username || ''
+                } catch (usernameError) {
+                    if (!usernameError.message?.includes('profiles.username does not exist')) throw usernameError;
+                    USERNAME_SCHEMA_READY = false;
+                    username = CURRENT_USER.user_metadata?.username || '';
+                    if (!USERNAME_MIGRATION_WARNING_SHOWN) {
+                        USERNAME_MIGRATION_WARNING_SHOWN = true;
+                        toast('Apply the username database migration to enable profile usernames.')
+                    }
+                }
+                if (!username && CURRENT_USER.user_metadata?.username) {
+                    if (USERNAME_SCHEMA_READY) {
+                        const { data, error: usernameError } = await authClient.rpc('set_my_username', {
+                            p_username: CURRENT_USER.user_metadata.username
+                        });
+                        if (usernameError) {
+                            renderUsernameSetup(usernameError.message);
+                            return
+                        }
+                        username = data
+                    }
+                }
+                if (!username && USERNAME_SCHEMA_READY) {
+                    renderUsernameSetup();
+                    return
+                }
+                S.username = username || 'Username unavailable';
                 renderWorkspaceStatus('Loading your courses and syllabus data…');
                 await loadUserState(session.user.id, profile.role);
                 ACTIVE_USER_ID = session.user.id;
@@ -967,7 +2160,13 @@
                 U.open = {};
                 render()
             } catch (loadError) {
-                renderWorkspaceStatus('Could not reach Supabase or load workspace data. Check your connection and database setup, then retry.', loadError)
+                const usernameMigrationMissing = loadError.message?.includes('profiles.username does not exist');
+                renderWorkspaceStatus(
+                    usernameMigrationMissing
+                        ? 'The username database update has not been applied yet. Apply the new Supabase migration, then retry.'
+                        : 'Could not reach Supabase or load workspace data. Check your connection and database setup, then retry.',
+                    loadError
+                )
             }
         }
 
@@ -984,7 +2183,7 @@
                         ACTIVE_USER_ID = null;
                         CURRENT_USER = null;
                         CURRENT_SESSION = null;
-                        S = { role: 'principal', tab: 'overview', courses: [], log: [], rem: {} };
+                        S = { role: 'principal', accountRole: 'principal', tab: 'overview', courses: [], log: [] };
                         AUTH_MODE = 'signin';
                         renderAuth()
                     }
@@ -1000,22 +2199,52 @@
             pct = c => Math.round(dn(c) / hrs(c) * 100) || 0,
             gap = c => c.pace - pct(c),
             late = c => gap(c) > 15;
-        const cp = ch => Math.round(ch.tp.reduce((a, t) => a + t.s, 0) / ch.tp.length * 50);
+        const cp = ch => ch.tp.length ? Math.round(ch.tp.reduce((a, t) => a + t.s, 0) / ch.tp.length * 50) : 0;
         const up = u => Math.round(u.chs.reduce((a, ch) => a + ch.tp.reduce((b, t) => b + t.s, 0), 0) / u.chs.reduce((a, ch) => a + ch.tp.length, 0) * 50);
         const lab = c => `Grade ${c.grade} · ${esc(c.name)}`,
             fc = () => S.courses.filter(c => (!U.g || c.grade === U.g) && (U.f === 'All' || c.fac === U.f));
         const mine = () => S.courses,
+            isOwner = () => S.accountRole === 'owner',
             cur = () => S.courses.find(c => c.id === U.sel),
             T = id => {
                 const [u, c, t] = id.split('.');
                 return cur().units[u].chs[c].tp[t]
             };
-        const bar = p => `<div class="trk"><div class="bar" data-w="${p}" style="width:0"></div></div>`,
-            ic = n => `<i data-lucide="${n}" class="w-4 h-4 inline-block"></i>`;
-        const tag = c => late(c) ? `<span class="px-2 py-0.5 rounded-full text-xs bg-red-500/15 text-red-400 border border-red-500/30">Behind by ${gap(c)}%</span>` : `<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">On track</span>`;
+        const ic = n => `<i data-lucide="${n}" class="w-4 h-4 inline-block"></i>`;
+        const chapterProgress = c => c.units.flatMap(u => u.chs).map(ch => ({ ch, progress: cp(ch) }));
+        const chapterTiles = (c, chapters = chapterProgress(c), includeNames = false) => chapters.map(({ ch, progress }) => {
+            const state = progress === 100 ? 'is-complete' : progress > 0 ? 'is-started' : '',
+                label = `${c.name} · ${ch.t} · ${progress}% complete`;
+            return includeNames
+                ? `<div class="matrix-item"><span class="matrix-tile ${state}" role="img" aria-label="${esc(label)}" data-tooltip="${esc(label)}"></span><span class="matrix-chapter-name" data-tooltip="${esc(ch.t)}">${esc(ch.t)}</span></div>`
+                : `<span class="matrix-tile ${state}" role="img" aria-label="${esc(label)}" title="${esc(label)}"></span>`
+        }).join('');
+        const courseStack = () => S.courses.length
+            ? S.courses.map((c, i) => {
+                const chapters = chapterProgress(c),
+                    p = pct(c);
+                return `<button type="button" data-act="course" data-id="${esc(c.id)}" aria-current="${S.tab === 'tracker' && U.sel === c.id}" class="course-tab"><span class="course-tab-mark">${i + 1}</span><span class="course-tab-copy"><span class="course-tab-title">${esc(c.name)}</span><span class="course-tab-meta">Grade ${c.grade} · ${esc(c.fac)} · ${p}%</span><span class="course-tab-map" aria-hidden="true">${chapterTiles(c, chapters.slice(0, 10))}</span></span></button>`
+            }).join('')
+            : '<div class="course-stack-empty">No courses are available for this account.</div>';
+        const matrix = courses => {
+            const groups = courses.map(c => {
+                const chapters = chapterProgress(c);
+                if (!chapters.length) return '';
+                const completed = chapters.filter(ch => ch.progress === 100).length;
+                return `<section class="matrix-course"><div class="matrix-course-heading"><b>${lab(c)}</b><span class="text-xs text-zinc-500">${completed} of ${chapters.length} chapters complete</span></div><div class="matrix-tiles">${chapterTiles(c, chapters, true)}</div></section>`
+            }).filter(Boolean);
+            return groups.length
+                ? `<div>${groups.join('')}<div class="matrix-legend"><span class="matrix-legend-item"><span class="matrix-tile is-complete"></span>Complete</span><span class="matrix-legend-item"><span class="matrix-tile is-started"></span>In progress</span><span class="matrix-legend-item"><span class="matrix-tile"></span>Not started</span></div></div>`
+                : '<p class="text-sm text-zinc-500">No chapters to display.</p>'
+        };
+        const tag = c => `<span class="metadata-pill ${late(c) ? 'is-behind' : ''}">${late(c) ? `BEHIND BY ${gap(c)}%` : 'ON TRACK'}</span>`;
+        const topicTime = hours => {
+            const minutes = Math.round(Number(hours) * 60);
+            return minutes >= 60 && minutes % 60 === 0 ? `${minutes / 60} H` : `${minutes} MIN`
+        };
         const tbl = (h, r) => `<table class="w-full text-sm text-left"><thead class="text-xs text-zinc-500"><tr>${h.map(x=>`<th class="p-3 font-medium whitespace-nowrap">${x}</th>`).join('')}</tr></thead><tbody id="tb">${r}</tbody></table>`;
         const L = t => `<label class="text-xs text-zinc-400 block mb-1">${t}</label>`,
-            dlg = (t, b) => `<div class="card !bg-zinc-900 p-5 w-full max-w-md"><div class="flex justify-between items-center mb-4"><b>${t}</b><button data-act="close" class="text-zinc-400" aria-label="Close">${ic('x')}</button></div>${b}</div>`;
+            dlg = (t, b) => `<div class="card dialog-card p-5 w-full max-w-md"><div class="flex justify-between items-center mb-4"><b>${t}</b><button data-act="close" class="text-zinc-400" aria-label="Close">${ic('x')}</button></div>${b}</div>`;
         const modal = h => {
             const m = $('#modal');
             m.className = 'fixed inset-0 z-50 flex justify-center p-3 overflow-y-auto bg-black/70 backdrop-blur-sm';
@@ -1028,12 +2257,17 @@
         };
         const toast = m => {
             const d = document.createElement('div');
-            d.className = 'pop card bg-zinc-800 px-4 py-2 text-sm mb-2';
-            d.textContent = m;
+            d.className = 'pop card toast-item px-4 py-3 text-sm mb-2';
+            d.setAttribute('role', 'status');
+            d.setAttribute('aria-live', 'polite');
+            d.innerHTML = `${ic('info')}<span>${esc(m)}</span>`;
             $('#toast').append(d);
+            window.lucide && lucide.createIcons();
             setTimeout(() => d.remove(), 2600)
         };
-        const themeToggle = () => `<button data-auth-action="theme" class="btn theme-toggle ml-auto" type="button" aria-label="Switch to ${THEME === 'dark' ? 'light' : 'dark'} mode" title="Switch to ${THEME === 'dark' ? 'light' : 'dark'} mode">${ic(THEME === 'dark' ? 'sun' : 'moon')}</button>`;
+        const themeToggle = () => `<button data-auth-action="theme" class="btn theme-toggle ml-auto" type="button" aria-label="Switch to ${THEME === 'dark' ? 'light' : 'dark'} mode" data-tooltip="Switch to ${THEME === 'dark' ? 'light' : 'dark'} mode">${ic(THEME === 'dark' ? 'sun' : 'moon')}</button>`;
+        const ownerModeSelector = () => `<section class="owner-mode-selector max-w-7xl mx-auto px-3 pt-3" aria-label="Owner mode workspace views"><div class="card flex flex-wrap items-center gap-2 p-3"><span class="text-sm font-medium mr-1">Owner mode · View as</span>${OWNER_VIEWS.map(role => `<button type="button" data-act="mode" data-role="${role}" aria-pressed="${S.role === role}" class="btn ${S.role === role ? 'pri' : ''}">${ROLE[role]}</button>`).join('')}</div></section>`;
+        const settingsMenu = () => `<details class="settings-menu"><summary class="btn settings-trigger" aria-label="Settings" data-tooltip="Settings">${ic('settings')}</summary><div class="settings-dropdown"><button data-auth-action="signout" class="btn settings-action" type="button">${ic('log-out')} Sign out</button><button data-act="rep" class="btn settings-action" type="button">${ic('file-text')} Generate Board Audit Report</button><button data-settings-action="username" class="btn settings-action" type="button">${ic('user-round-pen')} Change username</button></div></details>`;
         const syncThemeToggles = () => {
             document.querySelectorAll('[data-auth-action="theme"]').forEach(button => {
                 button.outerHTML = themeToggle()
@@ -1067,51 +2301,59 @@
                 H = cs.reduce((a, c) => a + hrs(c), 0),
                 D = cs.reduce((a, c) => a + dn(c), 0),
                 P = H ? Math.round(D / H * 100) : 0,
-                lt = cs.filter(late),
-                g = {};
-            cs.forEach(c => {
-                const o = g[c.name] = g[c.name] || {
-                    H: 0,
-                    D: 0,
-                    p: 0,
-                    n: 0
-                };
-                o.H += hrs(c);
-                o.D += dn(c);
-                o.p += c.pace;
-                o.n++
-            });
-            const K = (t, v, s, x = '') => `<div class="card p-4"><div class="text-xs text-zinc-400">${t}</div><div class="text-2xl font-semibold mt-1 ${x}">${v}</div><div class="text-xs text-zinc-500 mt-1">${s}</div></div>`;
+                lt = cs.filter(late);
+            const K = (t, v, s, x = '') => `<div class="stat-item"><div class="text-xs text-zinc-400">${t}</div><div class="text-2xl font-semibold mt-1 ${x}">${v}</div><div class="text-xs text-zinc-500 mt-1">${s}</div></div>`;
             return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
- <div class="card p-4 col-span-2 lg:col-span-1 flex items-center gap-4"><svg width="92" height="92" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#d5c6ad" stroke-width="10"/><circle cx="60" cy="60" r="48" fill="none" stroke="#a77c32" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.6" data-o="${(301.6*(1-P/100)).toFixed(1)}" style="stroke-dashoffset:301.6;transition:stroke-dashoffset 1s;transform:rotate(-90deg);transform-origin:60px 60px"/><text x="60" y="67" text-anchor="middle" fill="#3a281e" font-size="24" font-weight="600">${P}%</text></svg><div class="text-xs text-zinc-400">Overall syllabus progress<div class="text-zinc-500 mt-1">Weighted by teaching hours</div></div></div>
+ <div class="progress-feature col-span-2 lg:col-span-1"><div class="text-xs text-zinc-400">Overall syllabus progress</div><div class="text-3xl font-semibold mt-1">${P}%</div></div>
  ${K('Active subjects',cs.length,`${new Set(cs.map(c=>c.fac)).size} faculties · Grades ${[...new Set(cs.map(c=>c.grade))].sort().join(' & ')||'none'}`)}
  ${K('Behind schedule',lt.length,lt.map(c=>esc(c.name)+' G'+c.grade).join(', ')||'Every subject is on pace',lt.length?'text-red-400':'text-emerald-400')}
  ${K('Syllabus hours',Math.round(D)+' / '+Math.round(H)+' h',Math.round(H-D)+' h remaining')}</div>
- <div class="grid lg:grid-cols-3 gap-3"><div class="card p-4 lg:col-span-2"><div class="flex flex-wrap gap-2 justify-between mb-4"><b class="font-medium">Progress by department</b><div class="flex flex-wrap gap-2"><div class="flex bg-white/5 rounded-lg p-0.5">${seg('g',[0,11,12])}</div><div class="flex bg-white/5 rounded-lg p-0.5">${seg('f',['All','Science','Management'])}</div></div></div>
- ${Object.entries(g).map(([n,o])=>{const p=Math.round(o.D/o.H*100),pp=Math.round(o.p/o.n);return `<div class="mb-3 hover:bg-white/5 rounded-lg p-1" title="${esc(n)}: ${p}% complete, ${pp}% projected pace"><div class="flex justify-between text-xs mb-1"><span>${esc(n)}</span><span class="text-zinc-400">${p}% <span class="text-zinc-600">/ ${pp}% pace</span></span></div><div class="trk"><div class="bar" data-w="${p}" style="width:0"></div><span class="absolute top-0 h-full w-0.5 bg-white/70" style="left:${pp}%"></span></div></div>`}).join('')||'<div class="text-sm text-zinc-500">No subjects match these filters. Choose All to see every subject.</div>'}
- <div class="text-xs text-zinc-500 mt-2">The white tick marks the projected calendar pace.</div></div>
+ <div class="grid lg:grid-cols-3 gap-3"><div class="card p-4 lg:col-span-2"><div class="flex flex-wrap gap-2 justify-between mb-4"><b class="font-medium">Syllabus matrix</b><div class="flex flex-wrap gap-2"><div class="flex bg-white/5 rounded-lg p-0.5">${seg('g',[0,11,12])}</div><div class="flex bg-white/5 rounded-lg p-0.5">${seg('f',['All','Science','Management'])}</div></div></div>${matrix(cs)}</div>
  <div class="card p-4"><b class="font-medium flex items-center gap-2 mb-2"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>Live activity</b>${S.log.length?S.log.slice(0,8).map(l=>`<div class="flex gap-2 py-2 border-t border-white/5 text-sm"><span class="mt-1.5 w-2 h-2 shrink-0 rounded-full" style="background:${DOT[l.k]}"></span><div><b class="font-medium">${esc(l.w)}</b> <span class="text-zinc-400">${esc(l.m)}</span><div class="text-xs text-zinc-500">${ago(l.t)}</div></div></div>`).join(''):'<div class="text-sm text-zinc-500">No recent activity.</div>'}</div></div>`
         };
 
         V.tracker = () => {
-            const m = mine(),
-                c = cur();
-            if (!c) return `<div class="card p-4 text-sm text-zinc-500">No courses have been added yet. Ask an administrator to add a subject.</div>`;
+            const c = cur();
+            if (!c) return `<div class="empty-state"><span data-lucide="book-open" class="w-5 h-5"></span><div><div class="font-medium text-sm text-zinc-700">No topics added yet. Let's map out your first chapter!</div><p class="text-sm mt-1">Ask an administrator to add a subject to get your syllabus started.</p></div></div>`;
             const p = pct(c);
             if (!U.i[c.id]) {
                 U.i[c.id] = 1;
                 U.open[c.id + '0.0'] = true
             }
-            return `<div class="flex flex-wrap gap-3 items-center mb-4"><select data-chg="sel" class="in !w-auto">${m.map(x=>`<option value="${x.id}" ${x===c?'selected':''}>Grade ${x.grade} - ${esc(x.name)}</option>`).join('')}</select>${tag(c)}<span class="text-xs text-zinc-400">Taught by ${esc(c.teacher)}</span></div>
- <div class="card p-4 mb-4"><div class="flex justify-between text-sm mb-2"><span>Subject progress</span><b>${p}%</b></div>${bar(p)}<div class="flex justify-between text-xs text-zinc-500 mt-2"><span>${Math.round(dn(c))} of ${Math.round(hrs(c))} h taught</span><span>Projected pace ${c.pace}%</span></div></div>
- ${c.units.map((u,ui)=>`<div class="mb-4"><div class="text-sm font-medium text-zinc-300 mb-2">Unit ${ui+1}: ${esc(u.n)} <span class="text-xs text-zinc-500 font-normal">${up(u)}% complete</span></div>${u.chs.map((ch,ci)=>{const k=c.id+ui+'.'+ci,o=U.open[k];return `<div class="card mb-2 overflow-hidden"><button data-act="tog" data-k="${k}" class="w-full flex items-center gap-3 p-3 text-left"><span class="flex-1 text-sm font-medium">${esc(ch.t)}</span><span class="text-xs text-zinc-500">${ch.h} h</span><span class="w-16 hidden sm:block">${bar(cp(ch))}</span><span class="text-xs w-9 text-right">${cp(ch)}%</span><span class="${o?'rotate-180':''} transition">${ic('chevron-down')}</span></button>${o?`<div class="border-t border-white/5 px-3 py-1">${ch.tp.map((t,ti)=>`<div class="flex items-center gap-2 py-2 text-sm"><button data-act="cyc" data-id="${ui}.${ci}.${ti}" class="btn !px-2 !py-1 w-32 shrink-0 text-left" title="Click to change status" ${S.role==='teacher'?'':'disabled'}><span class="w-2 h-2 rounded-full" style="background:${DOT[t.s]}"></span>${LBL[t.s]}</button><span class="flex-1 ${t.s==2?'text-zinc-500 line-through':''}">${esc(t.n)}</span>${t.link?`<a href="${esc(t.link)}" target="_blank" rel="noopener" class="text-indigo-400 text-xs">Slides</a>`:''}<button data-act="res" data-id="${ui}.${ci}.${ti}" class="btn !px-2 !py-1" title="Attach slides, notes or a lab log" ${S.role==='teacher'?'':'disabled'}>${ic('link')}${t.note?' •':''}</button></div>`).join('')}</div>`:''}</div>`}).join('')}</div>`).join('')}`
+            const units = c.units.map((u, ui) => {
+                const chapters = u.chs.map((ch, ci) => {
+                    const k = c.id + ui + '.' + ci,
+                        open = U.open[k],
+                        panelId = `chapter-${c.id}-${ui}-${ci}`,
+                        topics = ch.tp.map((t, ti) => {
+                            const topicId = `${ui}.${ci}.${ti}`,
+                                index = `${String(ui + 1).padStart(2, '0')}.${String(ci + 1).padStart(2, '0')}.${String(ti + 1).padStart(2, '0')}`,
+                                statusClass = t.s === 2 ? 'is-complete' : t.s === 1 ? 'is-in-progress' : '';
+                            return `<div class="topic-row">
+                                <span class="topic-index">${index}</span>
+                                <span class="topic-title-cell"><span class="topic-name ${t.s === 2 ? 'is-complete' : ''}"><span class="topic-name-label">${esc(t.n)}<svg class="topic-strike" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="M1 4 H99" pathLength="1"/></svg></span></span><span class="topic-leader" aria-hidden="true"></span></span>
+                                <span class="topic-time">${topicTime(t.h)}</span>
+                                <span class="topic-status-date"><button data-act="cyc" data-id="${topicId}" class="topic-status" aria-label="Topic status: ${LBL[t.s]}. Click to change status" ${S.role === 'teacher' && (isOwner() || c.teacher_id === CURRENT_USER.id) ? '' : 'disabled'}><span class="topic-status-mark ${statusClass}">${t.s === 2 ? '✓' : ''}</span>${LBL[t.s]}</button><span class="topic-date">${t.s === 2 && t.d ? esc(t.d) : '—'}</span></span>
+                                <span class="topic-actions">${t.link ? `<a href="${esc(t.link)}" target="_blank" rel="noopener" class="btn text-indigo-400 text-xs" aria-label="Open slides for ${esc(t.n)}" data-tooltip="Open slides">${ic('external-link')}</a>` : ''}<button data-act="res" data-id="${topicId}" class="btn" data-tooltip="Attach slides, notes or a lab log" aria-label="Attach resources for ${esc(t.n)}" ${S.role === 'teacher' && (isOwner() || c.teacher_id === CURRENT_USER.id) ? '' : 'disabled'}>${ic('link')}${t.note ? ' •' : ''}</button></span>
+                            </div>`
+                        }).join('');
+                    return `<div class="card chapter-card">
+                        <button data-act="tog" data-k="${k}" aria-expanded="${!!open}" aria-controls="${panelId}" class="chapter-toggle w-full flex items-center gap-3 p-3 text-left"><span class="flex-1 text-sm font-medium">${esc(ch.t)}</span><span class="chapter-meta">${ch.h} H</span><span class="chapter-meta chapter-progress">${cp(ch)}%</span><span class="${open ? 'rotate-180' : ''} transition">${ic('chevron-down')}</span></button>
+                        ${open ? `<div id="${panelId}" class="border-t border-white/5 px-3 py-1"><div class="topic-ledger"><div class="topic-ledger-header" aria-hidden="true"><span>NO.</span><span>TOPIC</span><span>TIME</span><span>STATUS</span><span>COMPLETED</span><span>FILES</span></div>${topics}</div></div>` : ''}
+                    </div>`
+                }).join('');
+                return `<section class="mb-5"><div class="unit-heading mb-2">Unit ${ui + 1}: ${esc(u.n)} <span class="font-sans text-xs text-zinc-500 font-normal">${up(u)}% complete</span></div>${chapters}</section>`
+            }).join('');
+            return `<div class="teacher-course-summary flex flex-wrap gap-3 items-center mb-4"><div class="font-medium">${lab(c)}</div>${tag(c)}<span class="text-xs text-zinc-400">Taught by ${esc(c.teacher_name || 'Name not set')}</span></div>
+                <div class="card p-4 mb-4"><div class="flex justify-between items-center gap-4 mb-3"><div><div class="text-sm font-medium">Syllabus matrix</div><div class="text-xs text-zinc-500 mt-1">${Math.round(dn(c))} of ${Math.round(hrs(c))} teaching hours complete · ${c.pace}% projected pace</div></div><strong class="text-xl">${p}%</strong></div>${matrix([c])}</div>
+                ${units}`
         };
 
         V.planning = () => {
             const lt = S.courses.filter(late);
             return `<div class="flex flex-wrap gap-2 justify-between items-center mb-3"><div class="font-medium">Alert engine <span class="text-xs text-zinc-500 ml-1">Flags subjects more than 15% behind projected pace</span></div><button data-act="addc" class="btn pri">${ic('plus')} Add subject</button></div>
- ${lt.length?lt.map(c=>`<div class="card p-4 mb-3 !border-red-500/30 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[200px]"><div class="font-medium flex flex-wrap gap-2 items-center">${lab(c)} ${tag(c)}</div><div class="text-xs text-zinc-400 mt-1">${esc(c.teacher)}: ${pct(c)}% complete vs ${c.pace}% projected</div></div><button data-act="remind" data-id="${c.id}" class="btn ${S.rem[c.id]?'':'pri'}">${ic('send')} ${S.rem[c.id]?'Reminded '+ago(S.rem[c.id]):'Send reminder'}</button></div>`).join(''):'<div class="card p-4 mb-3 text-sm text-emerald-400">All subjects are within 15% of projected pace.</div>'}
- <div class="font-medium mt-6 mb-3">Course master</div><div class="card overflow-x-auto">${tbl(['Subject','Teacher','Faculty','Hours','Progress','Pace','Status',''],S.courses.map(c=>`<tr class="border-t border-white/5"><td class="p-3 whitespace-nowrap">${lab(c)}</td><td class="p-3 whitespace-nowrap">${esc(c.teacher_name||'Name not set')}</td><td class="p-3">${c.fac}</td><td class="p-3">${Math.round(hrs(c))} h</td><td class="p-3 min-w-[120px]">${bar(pct(c))}<span class="text-xs text-zinc-400">${pct(c)}%</span></td><td class="p-3">${c.pace}%</td><td class="p-3">${tag(c)}</td><td class="p-3"><button data-act="teachername" data-id="${c.id}" class="btn whitespace-nowrap">${c.teacher_name?'Edit name':'Set name'}</button></td></tr>`).join(''))}</div>`
+ ${lt.length?lt.map(c=>`<div class="card p-4 mb-3 !border-red-500/30 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[200px]"><div class="font-medium flex flex-wrap gap-2 items-center">${lab(c)} ${tag(c)}</div><div class="text-xs text-zinc-400 mt-1">${esc(c.teacher_name || 'Name not set')}: ${pct(c)}% complete vs ${c.pace}% projected</div></div><button data-act="emailteacher" data-id="${c.id}" class="btn pri">Email teacher</button></div>`).join(''):'<div class="card p-4 mb-3 text-sm text-emerald-400">All subjects are within 15% of projected pace.</div>'}
+ <div class="font-medium mt-6 mb-3">Course master</div><div class="card overflow-x-auto">${tbl(['Subject','Teacher','Faculty','Hours','Chapter map','Pace','Status',''],S.courses.map(c=>`<tr class="border-t border-white/5"><td class="p-3 whitespace-nowrap">${lab(c)}</td><td class="p-3 whitespace-nowrap">${esc(c.teacher_name||'Name not set')}</td><td class="p-3">${c.fac}</td><td class="p-3">${Math.round(hrs(c))} h</td><td class="p-3"><div class="course-matrix-cell"><div class="matrix-tiles matrix-tiles-compact">${chapterTiles(c)}</div><span class="text-xs text-zinc-400">${pct(c)}% by teaching hours</span></div></td><td class="p-3">${c.pace}%</td><td class="p-3">${tag(c)}</td><td class="p-3"><button data-act="teachername" data-id="${c.id}" class="btn whitespace-nowrap">${c.teacher_name?'Edit name':'Set name'}</button></td></tr>`).join(''))}</div>`
         };
 
         const arows = () => {
@@ -1132,26 +2374,31 @@
         function render() {
             const nav = NAV[S.role];
             if (!nav.find(n => n[0] === S.tab)) S.tab = nav[0][0];
-            if (S.tab === 'tracker' && mine().length && !mine().find(x => x.id === U.sel)) U.sel = mine()[0].id;
+            if (mine().length && !mine().find(x => x.id === U.sel)) U.sel = mine()[0].id;
             const sig = [S.role, S.tab, U.sel, U.g, U.f].join(),
-                fresh = sig !== last,
-                old = fresh ? [] : A().map(e => e.style.width || e.style.strokeDashoffset);
+                fresh = sig !== last;
             last = sig;
-            $('#app').innerHTML = `<header class="sticky top-0 z-30 backdrop-blur bg-[#09090b]/80 border-b border-white/10"><div class="flex flex-wrap items-center gap-3 px-4 py-3"><div class="flex items-center gap-1 font-semibold"><img class="w-7 h-7 rounded-lg object-cover object-center" src="best.png" alt=""><span class="brand-name">syllatracker</span></div><div class="flex items-center gap-3 ml-auto"><span class="hidden sm:inline text-sm text-zinc-400">${esc(CURRENT_USER?.email || '')}</span>${themeToggle()}<button data-auth-action="signout" class="btn">${ic('log-out')} Sign out</button></div><button data-act="rep" class="btn w-full sm:w-auto">${ic('file-text')} Generate Board Audit Report</button></div></header>
- <div class="md:flex max-w-7xl mx-auto"><nav class="flex md:flex-col gap-1 p-3 overflow-x-auto md:w-52 shrink-0" aria-label="Workspace sections">${nav.map(n=>`<button data-act="tab" data-v="${n[0]}" aria-current="${S.tab===n[0]?'page':'false'}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm whitespace-nowrap ${S.tab===n[0]?'bg-indigo-500 text-white font-semibold shadow-sm':'text-zinc-400 hover:bg-white/5'}">${ic(n[2])}${n[1]}</button>`).join('')}<button data-act="reset" class="btn md:mt-auto !text-xs text-zinc-500 whitespace-nowrap">${ic('refresh-cw')} Refresh data</button></nav>
- <main class="flex-1 min-w-0 p-3 md:p-5 ${fresh?'fade':''}"><h1 class="text-xl font-semibold mb-4">${nav.find(n=>n[0]===S.tab)[1]} <span class="text-sm font-normal text-zinc-500">${ROLE[S.role]} view</span></h1>${V[S.tab]()}</main></div>`;
-            A().forEach((e, i) => {
-                if (old[i]) {
-                    if (e.dataset.w) e.style.width = old[i];
-                    else e.style.strokeDashoffset = old[i]
-                }
-            });
-            requestAnimationFrame(() => requestAnimationFrame(() => A().forEach(e => {
-                if (e.dataset.w) e.style.width = e.dataset.w + '%';
-                else e.style.strokeDashoffset = e.dataset.o
-            })));
+            $('#app').innerHTML = `<header class="sticky top-0 z-30 backdrop-blur bg-[#09090b]/80 border-b border-white/10"><div class="flex flex-wrap items-center gap-3 px-4 py-3"><div class="flex items-center gap-1 font-semibold"><img class="w-7 h-7 rounded-lg object-cover object-center" src="best.png" alt=""><span class="brand-name">syllatracker</span></div><div class="flex flex-wrap items-center justify-end gap-3 ml-auto">${themeToggle()}${settingsMenu()}</div></div></header>
+ ${isOwner() ? ownerModeSelector() : ''}
+ <div class="md:flex max-w-7xl mx-auto ${S.role==='teacher'?'teacher-workspace':''}"><aside class="workspace-sidebar" aria-label="Course stack and workspace navigation"><nav class="section-nav" aria-label="Workspace sections">${nav.map(n=>`<button data-act="tab" data-v="${n[0]}" aria-current="${S.tab===n[0]?'page':'false'}" class="section-link btn text-sm">${ic(n[2])}${n[1]}</button>`).join('')}</nav>${S.tab === 'tracker' ? `<section class="course-stack-section"><div class="sidebar-label">Course stack</div><div class="course-stack">${courseStack()}</div></section>` : ''}</aside>
+ <main class="flex-1 min-w-0 p-3 md:p-5 ${fresh?'fade':''}"><div class="page-heading"><span class="page-kicker">${isOwner() ? `Owner · ${ROLE[S.role]}` : ROLE[S.role]}</span><h1 class="page-title">${nav.find(n=>n[0]===S.tab)[1]}</h1></div>${V[S.tab]()}</main></div><div class="page-refresh-footer"><button data-act="reset" class="sidebar-refresh btn !text-xs text-zinc-500 whitespace-nowrap">${ic('refresh-cw')} Refresh data</button></div>`;
             window.lucide && lucide.createIcons()
         }
+
+        act.mode = b => {
+            const role = b.dataset.role;
+            if (!isOwner() || !OWNER_VIEWS.includes(role)) return toast('This workspace view is only available to owners');
+            S.role = role;
+            if (!NAV[role].some(item => item[0] === S.tab)) S.tab = NAV[role][0][0];
+            render()
+        };
+        act.course = b => {
+            const course = S.courses.find(c => c.id === b.dataset.id);
+            if (!course) return toast('Could not find this course');
+            U.sel = course.id;
+            S.tab = 'tracker';
+            render()
+        };
 
         act.tab = b => {
             S.tab = b.dataset.v;
@@ -1170,10 +2417,10 @@
                 t = T(b.dataset.id),
                 status = (t.s + 1) % 3,
                 completedAt = status === 2 ? new Date().toISOString().slice(0, 10) : null;
-            if (S.role !== 'teacher' || c.teacher_id !== CURRENT_USER.id) return toast('Only the assigned teacher can update this topic');
+            if (S.role !== 'teacher' || (!isOwner() && c.teacher_id !== CURRENT_USER.id)) return toast('Only the assigned teacher can update this topic');
             const { error } = await authClient.from('topic_progress').upsert({
                 topic_id: t.id,
-                teacher_id: CURRENT_USER.id,
+                teacher_id: isOwner() ? c.teacher_id : CURRENT_USER.id,
                 status,
                 completed_at: completedAt,
                 resource_url: t.link || null,
@@ -1198,11 +2445,11 @@
                 l = $('#rl').value.trim(),
                 c = cur();
             if (l && !/^https?:\/\//i.test(l)) return toast('Enter a link that starts with http:// or https://');
-            if (S.role !== 'teacher' || c.teacher_id !== CURRENT_USER.id) return toast('Only the assigned teacher can update these resources');
+            if (S.role !== 'teacher' || (!isOwner() && c.teacher_id !== CURRENT_USER.id)) return toast('Only the assigned teacher can update these resources');
             const notes = $('#rn').value.trim(),
                 { error } = await authClient.from('topic_progress').upsert({
                     topic_id: t.id,
-                    teacher_id: CURRENT_USER.id,
+                    teacher_id: isOwner() ? c.teacher_id : CURRENT_USER.id,
                     status: t.s,
                     completed_at: t.d || null,
                     resource_url: l || null,
@@ -1213,20 +2460,23 @@
             toast('Resources saved');
             await refreshWorkspace()
         };
-        act.remind = async b => {
+        act.emailteacher = async b => {
             const c = S.courses.find(x => x.id === b.dataset.id);
-            const { error } = await authClient.from('course_reminders').insert({ course_id: c.id, sent_by: CURRENT_USER.id });
-            if (error) return toast('Could not send reminder: ' + error.message);
+            if (!c) return toast('Could not find this subject');
             try {
-                await recordActivity(c.id, 'reminder_sent', `sent a pace reminder · Grade ${c.grade} ${c.name}`)
-            } catch (activityError) {
-                toast('Reminder saved, but its activity entry failed')
+                const { data: email, error } = await authClient.rpc('get_course_teacher_email', { p_course_id: c.id });
+                if (error) throw error;
+                if (typeof email !== 'string' || !email.trim()) throw new Error('No email address is available for the assigned teacher');
+                const subject = `Pace reminder: Grade ${c.grade} ${c.name}`;
+                const body = `Hello ${c.teacher_name || 'Teacher'},\n\nThis is a reminder that ${c.name} is currently at ${pct(c)}% completion against a projected pace of ${c.pace}%.\n\nPlease review the syllabus progress when you can.`;
+                window.location.href = `mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                toast('Email draft opened. Send it from your mail app to deliver the reminder.')
+            } catch (error) {
+                toast('Could not open reminder email: ' + error.message)
             }
-            toast('Reminder recorded');
-            await refreshWorkspace()
         };
         act.ver = async b => {
-            if (S.role !== 'hod') return toast('Only HOD/Admin can verify topics');
+            if (S.role !== 'hod' && !isOwner()) return toast('Only HOD/Admin can verify topics');
             const c = S.courses.find(x => x.id === b.dataset.c);
             if (!c) return toast('Could not find this subject');
             const [u, h, i] = b.dataset.id.split('.'),
@@ -1247,7 +2497,7 @@
                 let activitySaved = true;
                 try {
                     await recordActivity(c.id, 'topic_verified', details);
-                    S.log.unshift({ w: CURRENT_USER.email, m: details, k: 3, t: Date.now() });
+                    S.log.unshift({ w: S.username, m: details, k: 3, t: Date.now() });
                     S.log = S.log.slice(0, 30)
                 } catch (activityError) {
                     activitySaved = false;
@@ -1265,7 +2515,7 @@
             modal(dlg('Set teacher name', `${L('Assigned teacher name')}<input id="etn" class="in mb-4" value="${esc(c.teacher_name)}" placeholder="Teacher’s full name"><button data-act="saveteacher" data-id="${c.id}" class="btn pri w-full justify-center">Save teacher name</button>`))
         };
         act.saveteacher = async b => {
-            if (S.role !== 'hod') return toast('Only HOD/Admin can update teacher names');
+            if (S.role !== 'hod' && !isOwner()) return toast('Only HOD/Admin can update teacher names');
             const teacherName = $('#etn').value.trim();
             if (!teacherName) return toast('Enter the teacher’s name');
             const { error } = await authClient.from('courses').update({ teacher_name: teacherName }).eq('id', b.dataset.id);
@@ -1352,7 +2602,7 @@
  <div class="overflow-x-auto"><table class="w-full text-xs border border-zinc-300">${th(['Subject','Teacher','Hours','Completed','Projected','Verified','Status'])}${rt}</table></div>
  <div class="font-medium text-sm mt-4 mb-1">Unit-wise breakdown</div><div class="overflow-x-auto"><table class="w-full text-xs border border-zinc-300">${th(['Subject','Unit','Completion'])}${ut}</table></div>
  <div class="grid grid-cols-3 gap-6 mt-10 text-xs text-center">${['Subject Teacher','Head of Department','Principal'].map(r=>`<div class="border-t border-zinc-800 pt-1">${r}<br><span class="text-zinc-500">Signature and date</span></div>`).join('')}</div>
- <div class="flex gap-2 justify-end mt-6 no-print"><button data-act="print" class="btn pri">${ic('printer')} Print or save as PDF</button><button data-act="close" class="btn !border-zinc-300 !text-zinc-700">Close</button></div></div>`)
+ <div class="flex gap-2 justify-end mt-6 no-print"><button data-act="print" class="btn pri">${ic('printer')} Print or save as PDF</button><button data-act="close" class="btn audit-close">${ic('x')} Close</button></div></div>`)
         };
         act.print = () => {
             try {
@@ -1372,6 +2622,17 @@
         };
 
         document.addEventListener('click', async e => {
+            const settingsMenuElement = document.querySelector('.settings-menu');
+            if (settingsMenuElement && !settingsMenuElement.contains(e.target)) settingsMenuElement.open = false;
+            if (settingsMenuElement && e.target.closest('.settings-dropdown')) settingsMenuElement.open = false;
+            const settingsAction = e.target.closest('[data-settings-action]');
+            if (settingsAction?.dataset.settingsAction === 'username') {
+                const username = S.username === 'Username unavailable'
+                    ? (CURRENT_USER?.user_metadata?.username || '')
+                    : S.username;
+                modal(dlg('Change username', `<form id="change-username-form" class="grid gap-3"><label class="text-sm font-medium" for="change-profile-username">Username</label><input class="in" id="change-profile-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" title="Use 3–24 letters, numbers, or underscores" value="${esc(username)}" required><div id="change-username-message" class="auth-message" role="status" aria-live="polite"></div><button class="btn pri justify-center" type="submit">Save username</button></form>`));
+                return
+            }
             const authAction = e.target.closest('[data-auth-action]');
             if (authAction) {
                 if (authAction.dataset.authAction === 'theme') {
@@ -1396,7 +2657,83 @@
                 }
             }
         });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                const settingsMenuElement = document.querySelector('.settings-menu');
+                if (settingsMenuElement) settingsMenuElement.open = false
+            }
+        });
+        let lastHeaderScrollY = window.scrollY;
+        window.addEventListener('scroll', () => {
+            const currentScrollY = window.scrollY,
+                header = document.querySelector('#app > header');
+            if (!header) return;
+            if (currentScrollY <= 0) {
+                header.classList.remove('header-hidden');
+                lastHeaderScrollY = 0;
+            } else if (currentScrollY > lastHeaderScrollY + 8) {
+                header.classList.add('header-hidden');
+                lastHeaderScrollY = currentScrollY;
+            } else if (currentScrollY < lastHeaderScrollY - 8) {
+                header.classList.remove('header-hidden');
+                lastHeaderScrollY = currentScrollY
+            }
+        }, { passive: true });
         document.addEventListener('submit', async e => {
+            if (e.target.id === 'username-form' && authClient) {
+                e.preventDefault();
+                const form = e.target,
+                    submit = form.querySelector('[type="submit"]'),
+                    username = form.elements.username.value.trim().toLowerCase();
+                submit.disabled = true;
+                $('#username-message').textContent = 'Saving username…';
+                $('#username-message').classList.remove('error');
+                try {
+                    const { data, error } = await authClient.rpc('set_my_username', { p_username: username });
+                    if (error) throw error;
+                    S.username = data || username;
+                    await loadUserState(CURRENT_USER.id, S.accountRole);
+                    ACTIVE_USER_ID = CURRENT_USER.id;
+                    U.sel = null;
+                    U.i = {};
+                    U.open = {};
+                    render()
+                } catch (error) {
+                    console.error('Could not save the username.', error);
+                    $('#username-message').textContent = error.message || 'Could not save username. Please try again.';
+                    $('#username-message').classList.add('error')
+                } finally {
+                    if (submit.isConnected) submit.disabled = false
+                }
+                return
+            }
+            if (e.target.id === 'change-username-form' && authClient) {
+                e.preventDefault();
+                const form = e.target,
+                    submit = form.querySelector('[type="submit"]'),
+                    username = form.elements.username.value.trim().toLowerCase(),
+                    previousUsername = S.username;
+                submit.disabled = true;
+                $('#change-username-message').textContent = 'Saving username…';
+                try {
+                    const { data, error } = await authClient.rpc('set_my_username', { p_username: username });
+                    if (error) throw error;
+                    S.username = data || username;
+                    S.log.forEach(item => {
+                        if (item.w === previousUsername) item.w = S.username
+                    });
+                    closeM();
+                    render();
+                    toast('Username saved')
+                } catch (error) {
+                    console.error('Could not update the username.', error);
+                    $('#change-username-message').textContent = error.message || 'Could not save username. Please try again.';
+                    $('#change-username-message').classList.add('error')
+                } finally {
+                    if (submit.isConnected) submit.disabled = false
+                }
+                return
+            }
             if (e.target.id !== 'auth-form' || !authClient) return;
             e.preventDefault();
             const form = e.target,
@@ -1407,7 +2744,12 @@
             showAuthMessage(AUTH_MODE === 'signup' ? 'Creating your account…' : 'Signing in…');
             try {
                 if (AUTH_MODE === 'signup') {
-                    const { data, error } = await authClient.auth.signUp({ email, password });
+                    const username = form.elements.username.value.trim().toLowerCase();
+                    const { data, error } = await authClient.auth.signUp({
+                        email,
+                        password,
+                        options: { data: { username } }
+                    });
                     if (error) throw error;
                     if (data.session) await enterWorkspace(data.session);
                     else showAuthMessage('Account created. Confirm your email, then contact your school administrator for access approval.')
