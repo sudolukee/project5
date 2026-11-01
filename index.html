@@ -956,6 +956,7 @@
         .sidebar-refresh.btn,
         .btn[data-act="addc"],
         .btn[data-act="teachername"],
+        .btn[data-act="delcourse"],
         .btn[data-act="emailteacher"],
         .btn[data-act="ver"] {
             border-radius: 0
@@ -976,6 +977,7 @@
 
         .btn[data-act="addc"],
         .btn[data-act="teachername"],
+        .btn[data-act="delcourse"],
         .btn[data-act="emailteacher"],
         .btn[data-act="ver"] {
             border-color: var(--edge-border);
@@ -985,6 +987,7 @@
 
         .btn[data-act="addc"]:hover,
         .btn[data-act="teachername"]:hover,
+        .btn[data-act="delcourse"]:hover,
         .btn[data-act="emailteacher"]:hover,
         .btn[data-act="ver"]:hover {
             transform: translate(-1px, -1px);
@@ -993,6 +996,7 @@
 
         .btn[data-act="addc"]:active,
         .btn[data-act="teachername"]:active,
+        .btn[data-act="delcourse"]:active,
         .btn[data-act="emailteacher"]:active,
         .btn[data-act="ver"]:active {
             transform: translate(2px, 2px);
@@ -2353,7 +2357,7 @@
             const lt = S.courses.filter(late);
             return `<div class="flex flex-wrap gap-2 justify-between items-center mb-3"><div class="font-medium">Alert engine <span class="text-xs text-zinc-500 ml-1">Flags subjects more than 15% behind projected pace</span></div><button data-act="addc" class="btn pri">${ic('plus')} Add subject</button></div>
  ${lt.length?lt.map(c=>`<div class="card p-4 mb-3 !border-red-500/30 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[200px]"><div class="font-medium flex flex-wrap gap-2 items-center">${lab(c)} ${tag(c)}</div><div class="text-xs text-zinc-400 mt-1">${esc(c.teacher_name || 'Name not set')}: ${pct(c)}% complete vs ${c.pace}% projected</div></div><button data-act="emailteacher" data-id="${c.id}" class="btn pri">Email teacher</button></div>`).join(''):'<div class="card p-4 mb-3 text-sm text-emerald-400">All subjects are within 15% of projected pace.</div>'}
- <div class="font-medium mt-6 mb-3">Course master</div><div class="card overflow-x-auto">${tbl(['Subject','Teacher','Faculty','Hours','Chapter map','Pace','Status',''],S.courses.map(c=>`<tr class="border-t border-white/5"><td class="p-3 whitespace-nowrap">${lab(c)}</td><td class="p-3 whitespace-nowrap">${esc(c.teacher_name||'Name not set')}</td><td class="p-3">${c.fac}</td><td class="p-3">${Math.round(hrs(c))} h</td><td class="p-3"><div class="course-matrix-cell"><div class="matrix-tiles matrix-tiles-compact">${chapterTiles(c)}</div><span class="text-xs text-zinc-400">${pct(c)}% by teaching hours</span></div></td><td class="p-3">${c.pace}%</td><td class="p-3">${tag(c)}</td><td class="p-3"><button data-act="teachername" data-id="${c.id}" class="btn whitespace-nowrap">${c.teacher_name?'Edit name':'Set name'}</button></td></tr>`).join(''))}</div>`
+ <div class="font-medium mt-6 mb-3">Course master</div><div class="card overflow-x-auto">${tbl(['Subject','Teacher','Faculty','Hours','Chapter map','Pace','Status','Actions'],S.courses.map(c=>`<tr class="border-t border-white/5"><td class="p-3 whitespace-nowrap">${lab(c)}</td><td class="p-3 whitespace-nowrap">${esc(c.teacher_name||'Name not set')}</td><td class="p-3">${c.fac}</td><td class="p-3">${Math.round(hrs(c))} h</td><td class="p-3"><div class="course-matrix-cell"><div class="matrix-tiles matrix-tiles-compact">${chapterTiles(c)}</div><span class="text-xs text-zinc-400">${pct(c)}% by teaching hours</span></div></td><td class="p-3">${c.pace}%</td><td class="p-3">${tag(c)}</td><td class="p-3"><div class="flex flex-wrap gap-2"><button data-act="teachername" data-id="${c.id}" class="btn whitespace-nowrap">${c.teacher_name?'Edit name':'Set name'}</button>${S.role === 'hod' || isOwner() ? `<button data-act="delcourse" data-id="${esc(c.id)}" class="btn whitespace-nowrap" aria-label="Remove ${esc(c.name)}">${ic('trash-2')} Remove</button>` : ''}</div></td></tr>`).join(''))}</div>`
         };
 
         const arows = () => {
@@ -2523,6 +2527,33 @@
             closeM();
             await refreshWorkspace();
             toast('Teacher name saved')
+        };
+        act.delcourse = b => {
+            if (S.role !== 'hod' && !isOwner()) return toast('Only HOD/Admin can remove courses');
+            const course = S.courses.find(item => item.id === b.dataset.id);
+            if (!course) return toast('Could not find this subject');
+            modal(dlg('Remove subject?', `<p class="text-sm text-zinc-600 mb-4">Remove <b>${lab(course)}</b> and its syllabus data? This action cannot be undone.</p><div class="flex justify-end gap-2"><button data-act="close" class="btn" type="button">Cancel</button><button data-act="confirmdelcourse" data-id="${esc(course.id)}" class="btn bg-red-700 text-white" type="button">${ic('trash-2')} Remove subject</button></div>`))
+        };
+        act.confirmdelcourse = async b => {
+            if (S.role !== 'hod' && !isOwner()) return toast('Only HOD/Admin can remove courses');
+            const course = S.courses.find(item => item.id === b.dataset.id);
+            if (!course) return toast('Could not find this subject');
+            b.disabled = true;
+            try {
+                const { data, error } = await authClient.from('courses').delete().eq('id', course.id).select('id').maybeSingle();
+                if (error) return toast('Could not remove subject: ' + error.message);
+                if (!data) return toast('Could not remove subject: no matching course was deleted');
+            } finally {
+                if (b.isConnected) b.disabled = false
+            }
+            closeM();
+            if (U.sel === course.id) U.sel = null;
+            try {
+                await refreshWorkspace();
+                toast('Subject removed')
+            } catch (error) {
+                toast('Subject removed, but could not refresh the view: ' + error.message)
+            }
         };
         act.mk = async () => {
             const name = $('#bn').value.trim(),
