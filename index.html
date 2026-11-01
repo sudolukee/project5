@@ -5,16 +5,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>syllatracker</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/lucide@1.64.0"></script>
     <style>
         :root {
             --bg-app: #F5F2EB;
-            --bg-surface: #FFFFFF;
+            --bg-surface: #FFFCF6;
             --text-main: #2C221E;
-            --text-muted: #8C7A6B;
+            --text-muted: #806F61;
             --accent-primary: #A66E38;
             --border-soft: #E5DDD3;
             --edge-border: var(--text-main);
@@ -52,8 +52,8 @@
 
         body {
             background:
-                radial-gradient(820px 500px at 90% -12%, rgba(217, 160, 102, .12), transparent 68%),
-                radial-gradient(760px 520px at -12% 45%, rgba(140, 106, 83, .06), transparent 72%),
+                radial-gradient(820px 500px at 90% -12%, rgba(217, 160, 102, .14), transparent 68%),
+                radial-gradient(760px 520px at -12% 45%, rgba(140, 106, 83, .07), transparent 72%),
                 var(--bg);
             color: var(--ink);
             font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif
@@ -66,14 +66,14 @@
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
             background-size: 180px 180px;
             content: "";
-            opacity: .03;
+            opacity: .035;
             pointer-events: none
         }
 
         h1,
         h2,
         .auth-brand {
-            font-family: "Lora", Georgia, serif
+            font-family: "Fraunces", "Lora", Georgia, serif
         }
 
         h1,
@@ -146,7 +146,7 @@
             gap: .7rem;
             min-height: 5.25rem;
             padding: .85rem;
-            border: 1px solid var(--edge-border);
+            border: 1px solid var(--border-soft);
             border-radius: 2px;
             background: var(--bg-surface);
             color: var(--text-main);
@@ -158,6 +158,7 @@
         .course-tab:hover {
             z-index: 1;
             border-color: var(--edge-border);
+            background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-surface));
             transform: translate(-1px, -1px);
             box-shadow: 3px 3px 0 var(--edge-shadow)
         }
@@ -247,7 +248,7 @@
 
         .section-link {
             flex: 0 0 auto;
-            border: 1px solid var(--edge-border);
+            border: 1px solid transparent;
             border-radius: 2px;
             box-shadow: 2px 2px 0 var(--edge-shadow);
             color: var(--text-muted);
@@ -256,6 +257,7 @@
 
         .section-link.btn:hover,
         .sidebar-refresh.btn:hover {
+            background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-surface));
             transform: translate(-1px, -1px);
             box-shadow: 3px 3px 0 var(--edge-shadow)
         }
@@ -279,7 +281,7 @@
 
         .sidebar-refresh {
             margin-top: .75rem;
-            border-color: var(--edge-border);
+            border-color: transparent;
             border-radius: 2px;
             box-shadow: 2px 2px 0 var(--edge-shadow);
             transition: transform .1s ease, box-shadow .1s ease
@@ -543,9 +545,9 @@
         .overview-stat {
             min-width: 0;
             padding: clamp(1rem, 2vw, 1.4rem);
-            border: 1px solid var(--edge-border);
-            background: var(--bg-surface);
-            box-shadow: 3px 3px 0 var(--edge-shadow)
+            border: 1px solid var(--border-soft);
+            border-radius: 2px;
+            background: var(--bg-surface)
         }
 
         .overview-progress {
@@ -556,7 +558,9 @@
             flex-direction: column;
             justify-content: space-between;
             min-height: 11rem;
-            background: linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 12%, var(--bg-surface)), var(--bg-surface) 72%)
+            border-color: var(--edge-border);
+            background: linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 14%, var(--bg-surface)), var(--bg-surface) 72%);
+            box-shadow: 3px 3px 0 var(--edge-shadow)
         }
 
         .overview-progress::after {
@@ -634,19 +638,53 @@
             line-height: 1
         }
 
-        .overview-progress-track {
-            height: .45rem;
-            overflow: hidden;
-            background: color-mix(in srgb, var(--border-soft) 72%, transparent)
+        .overview-chapter-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+            margin-top: .9rem;
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: .62rem;
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase
         }
 
-        .overview-progress-fill {
+        .overview-chapter-strip {
+            display: flex;
+            gap: .3rem;
+            overflow-x: auto;
+            padding: .35rem .1rem .25rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--leader-dots) transparent
+        }
+
+        .overview-chapter-mark {
+            position: relative;
+            flex: 0 0 1.25rem;
+            height: .65rem;
+            overflow: hidden;
+            border: 1px solid color-mix(in srgb, var(--text-muted) 46%, var(--bg-surface));
+            background: var(--bg-surface)
+        }
+
+        .overview-chapter-mark span {
+            display: block;
+            width: var(--chapter-progress);
             height: 100%;
-            background: var(--accent-primary);
-            border-radius: inherit;
-            transform: scaleX(0);
-            transform-origin: left center;
-            animation: overview-fill .9s cubic-bezier(.2, .7, .2, 1) .2s both
+            background: var(--accent-primary)
+        }
+
+        .overview-chapter-mark.is-complete span {
+            background: var(--text-main)
+        }
+
+        .overview-chapter-empty {
+            padding: .3rem 0;
+            color: var(--text-muted);
+            font-size: .72rem
         }
 
         .overview-progress-caption,
@@ -787,12 +825,6 @@
             }
         }
 
-        @keyframes overview-fill {
-            to {
-                transform: scaleX(1)
-            }
-        }
-
         @keyframes overview-orbit {
             from {
                 transform: translate3d(0, 0, 0) scale(.96)
@@ -871,7 +903,14 @@
         .matrix-tiles {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
-            gap: .55rem .85rem
+            gap: .55rem .85rem;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0,
+                transparent calc(1.8rem - 1px),
+                color-mix(in srgb, var(--leader-dots) 22%, transparent) calc(1.8rem - 1px),
+                color-mix(in srgb, var(--leader-dots) 22%, transparent) 1.8rem
+            )
         }
 
         .matrix-tiles-compact {
@@ -985,6 +1024,7 @@
 
         .card:not(.dialog-card):not(.toast-item):hover {
             z-index: 1;
+            border-color: var(--accent-primary);
             transform: translate(-1px, -1px);
             box-shadow: 4px 4px 0 var(--edge-shadow)
         }
@@ -1023,6 +1063,12 @@
         [data-tooltip]:focus-visible::after {
             opacity: 1;
             visibility: visible
+        }
+
+        .theme-toggle[data-tooltip]::after {
+            right: 0;
+            left: auto;
+            transform: none
         }
 
         .chapter-card + .chapter-card {
@@ -1068,7 +1114,15 @@
         }
 
         .topic-ledger {
-            min-width: 44rem
+            min-width: 44rem;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0,
+                transparent calc(2.65rem - 1px),
+                color-mix(in srgb, var(--leader-dots) 20%, transparent) calc(2.65rem - 1px),
+                color-mix(in srgb, var(--leader-dots) 20%, transparent) 2.65rem
+            );
+            background-position: 0 2.6rem
         }
 
         .topic-ledger-header,
@@ -1100,7 +1154,7 @@
         .topic-row {
             min-height: 2.65rem;
             padding: .45rem .25rem;
-            border-bottom: 1px solid var(--border-soft);
+            border-bottom: 1px solid color-mix(in srgb, var(--border-soft) 50%, transparent);
             border-radius: 0;
             font-size: .84rem;
             transition: background-color .2s ease, opacity .25s ease
@@ -1247,7 +1301,7 @@
 
         .btn {
             padding: .4rem .75rem;
-            border-radius: 9px;
+            border-radius: 2px;
             border: 1px solid var(--bd);
             font-size: 13px;
             font-weight: 500;
@@ -1316,7 +1370,7 @@
             background: var(--accent-action);
             border-color: var(--accent-action);
             color: var(--bg-surface);
-            box-shadow: 0 2px 8px rgba(90, 57, 40, .16)
+            box-shadow: 2px 2px 0 var(--edge-shadow)
         }
 
         .pri:hover {
@@ -1340,7 +1394,7 @@
             width: 100%;
             background: var(--bg-surface);
             border: 1px solid var(--bd);
-            border-radius: 9px;
+            border-radius: 2px;
             padding: .5rem .7rem;
             font-size: 13px;
             color: var(--ink)
@@ -1354,73 +1408,106 @@
 
         .auth-layout {
             position: relative;
-            isolation: isolate;
-            overflow: hidden;
             min-height: calc(100vh - 4.5rem);
             display: grid;
-            place-items: start center;
-            padding: clamp(2rem, 7vh, 5rem) 1rem
+            grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem);
+            align-items: center;
+            gap: clamp(3rem, 8vw, 8rem);
+            width: min(100%, 74rem);
+            margin: 0 auto;
+            padding: clamp(3rem, 8vh, 6rem) clamp(1.25rem, 5vw, 4rem)
+        }
+
+        .auth-intro {
+            max-width: 34rem;
+            padding-bottom: 1rem
+        }
+
+        .auth-intro-kicker {
+            display: block;
+            margin-bottom: 1.25rem;
+            color: var(--accent-primary);
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase
+        }
+
+        .auth-intro h2 {
+            max-width: 10ch;
+            margin: 0 0 1.25rem;
+            font-family: "Fraunces", "Lora", Georgia, serif;
+            font-size: clamp(2.75rem, 6vw, 5rem);
+            font-weight: 600;
+            letter-spacing: -.045em;
+            line-height: 1.02
+        }
+
+        .auth-intro p {
+            max-width: 34rem;
+            margin: 0;
+            color: var(--text-muted);
+            font-size: clamp(1rem, 1.5vw, 1.125rem);
+            line-height: 1.75
+        }
+
+        .auth-intro-rule {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            width: min(100%, 20rem);
+            margin-top: 2rem;
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: .68rem;
+            letter-spacing: .08em;
+            text-transform: uppercase
+        }
+
+        .auth-intro-rule::before {
+            width: 2rem;
+            height: 1px;
+            background: var(--accent-primary);
+            content: ""
         }
 
         .auth-art {
-            position: absolute;
-            z-index: 0;
-            width: clamp(130px, 19vw, 250px);
-            height: auto;
-            overflow: visible;
-            color: var(--accent-primary);
-            opacity: .8;
-            pointer-events: none;
-            animation: auth-float 7s ease-in-out infinite alternate
-        }
-
-        .auth-art-left {
-            top: 34%;
-            left: max(1.25rem, calc(50% - 555px));
-            animation-delay: -2.5s
-        }
-
-        .auth-art-right {
-            top: 46%;
-            right: max(1.25rem, calc(50% - 555px));
-            color: var(--berry);
-            animation-delay: -5s
-        }
-
-        .auth-art-small {
-            width: clamp(76px, 10vw, 128px);
-            opacity: .58;
-            animation-duration: 9s
-        }
-
-        .auth-art-cap {
-            bottom: 5%;
-            left: max(1.5rem, calc(50% - 465px));
-            color: var(--gold);
-            animation-delay: -6s
-        }
-
-        .auth-art path,
-        .auth-art circle,
-        .auth-art ellipse,
-        .auth-art rect {
-            vector-effect: non-scaling-stroke
-        }
-
-        @keyframes auth-float {
-            from { transform: translate3d(0, -9px, 0) rotate(-4deg) }
-            to { transform: translate3d(0, 10px, 0) rotate(4deg) }
+            display: none
         }
 
         .auth-panel {
             position: relative;
-            z-index: 1;
             width: min(100%, 440px);
-            padding: 1.75rem;
+            padding: clamp(1.5rem, 3vw, 2.25rem);
             background: var(--bg-surface);
             border: 1px solid var(--edge-border);
             border-radius: 2px;
-            box-shadow: 3px 3px 0 var(--edge-shadow)
+            box-shadow: 4px 4px 0 var(--edge-shadow)
+        }
+
+        @media (min-width: 768px) and (max-width: 1100px) {
+            .auth-layout {
+                gap: clamp(1.5rem, 4vw, 3rem);
+                padding-inline: clamp(2rem, 4vw, 3rem)
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 860px) {
+            .auth-layout {
+                grid-template-columns: minmax(0, 1fr);
+                justify-items: center;
+                gap: 1.5rem
+            }
+
+            .auth-intro {
+                width: min(100%, 34rem)
+            }
+
+            .auth-intro h2 {
+                max-width: 14ch;
+                font-size: clamp(2.75rem, 7vw, 4rem)
+            }
+
         }
 
         .auth-brand {
@@ -1443,9 +1530,8 @@
         .brand-mark {
             width: 2rem;
             height: 2rem;
-            object-fit: cover;
-            object-position: center;
-            border-radius: 8px
+            object-fit: contain;
+            object-position: center
         }
 
         .auth-message {
@@ -1547,8 +1633,8 @@
         .auth-config {
             padding: .75rem;
             border: 1px solid var(--bd);
-            border-radius: 8px;
-            background: #f5f0e8;
+            border-radius: 4px;
+            background: color-mix(in srgb, var(--accent-primary) 5%, var(--bg-surface));
             color: var(--muted);
             font-size: 12px
         }
@@ -1567,6 +1653,135 @@
             border: 1px solid var(--bd);
             border-radius: 2px;
             box-shadow: none
+        }
+
+        .workspace-status-layout {
+            position: relative;
+            overflow: hidden;
+            background:
+                linear-gradient(90deg, transparent calc(50% - 1px), color-mix(in srgb, var(--accent-primary) 8%, transparent) 50%, transparent calc(50% + 1px)),
+                transparent
+        }
+
+        .workspace-status-panel {
+            width: min(100%, 34rem);
+            padding: clamp(1.5rem, 5vw, 2.5rem);
+            border-color: var(--edge-border);
+            box-shadow: 4px 4px 0 var(--edge-shadow)
+        }
+
+        .workspace-status-brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 1.1rem;
+            border-bottom: 1px solid var(--border-soft)
+        }
+
+        .workspace-status-brand .brand-mark {
+            width: 3rem;
+            height: 3rem
+        }
+
+        .workspace-status-edition,
+        .workspace-status-kicker,
+        .workspace-status-state {
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: .65rem;
+            font-weight: 600;
+            letter-spacing: .1em;
+            text-transform: uppercase
+        }
+
+        .workspace-status-kicker {
+            display: block;
+            margin: 1.75rem 0 .45rem;
+            color: var(--accent-primary)
+        }
+
+        .workspace-status-title {
+            margin: 0 0 .45rem;
+            font-family: "Fraunces", "Lora", Georgia, serif;
+            font-size: clamp(1.75rem, 5vw, 2.25rem);
+            font-weight: 600;
+            letter-spacing: -.035em;
+            line-height: 1.15
+        }
+
+        .workspace-status-copy {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: .92rem;
+            line-height: 1.6
+        }
+
+        .workspace-status-track {
+            height: .45rem;
+            margin-top: 1.75rem;
+            overflow: hidden;
+            background: color-mix(in srgb, var(--border-soft) 78%, transparent)
+        }
+
+        .workspace-status-track span {
+            display: block;
+            width: 38%;
+            height: 100%;
+            background: var(--accent-primary);
+            transform: translateX(-110%);
+            animation: status-progress 1.5s cubic-bezier(.45, 0, .55, 1) infinite
+        }
+
+        .workspace-status-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+            margin-top: .8rem
+        }
+
+        .workspace-status-state {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem
+        }
+
+        .workspace-status-state::before {
+            width: .4rem;
+            height: .4rem;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            content: ""
+        }
+
+        .workspace-status-panel.is-error .workspace-status-state::before {
+            background: var(--berry)
+        }
+
+        .workspace-status-panel.is-error .workspace-status-track {
+            background: color-mix(in srgb, var(--berry) 28%, var(--bg-surface))
+        }
+
+        @keyframes status-progress {
+            to {
+                transform: translateX(360%)
+            }
+        }
+
+        @media (max-width: 480px) {
+            .workspace-status-layout {
+                background: transparent
+            }
+
+            .workspace-status-panel {
+                padding: 1.35rem
+            }
+
+            .workspace-status-edition {
+                font-size: .58rem
+            }
         }
 
         .username-panel h1 {
@@ -1894,8 +2109,8 @@
             gap: .85rem;
             padding: 1.2rem;
             border: 1px dashed #d1bca6;
-            border-radius: 16px;
-            background: rgba(255, 253, 250, .72);
+            border-radius: 2px;
+            background: var(--bg-surface);
             color: var(--muted)
         }
 
@@ -1968,8 +2183,8 @@
             --slate: #d0b98e;
             --slate-soft: rgba(125, 99, 60, .22);
             background:
-                radial-gradient(820px 500px at 92% -12%, rgba(208, 168, 115, .055), transparent 66%),
-                radial-gradient(760px 520px at -12% 45%, rgba(116, 80, 57, .07), transparent 72%),
+                radial-gradient(820px 500px at 92% -12%, rgba(208, 168, 115, .07), transparent 66%),
+                radial-gradient(760px 520px at -12% 45%, rgba(116, 80, 57, .08), transparent 72%),
                 var(--bg-app);
             color: var(--ink)
         }
@@ -2045,7 +2260,7 @@
             background: var(--bg-surface);
             border-color: var(--edge-border);
             color: var(--ink);
-            box-shadow: 3px 3px 0 var(--edge-shadow)
+            box-shadow: 4px 4px 0 var(--edge-shadow)
         }
 
         body[data-theme="dark"] .auth-brand {
@@ -2059,24 +2274,62 @@
 
         @media (max-width: 767px) {
             .auth-art {
-                width: clamp(90px, 25vw, 145px);
-                opacity: .52
-            }
-
-            .auth-art-left {
-                top: auto;
-                bottom: 1rem;
-                left: 2%
-            }
-
-            .auth-art-right {
-                top: 1rem;
-                right: 2%
-            }
-
-            .auth-art-small {
                 display: none
             }
+
+            .auth-layout {
+                grid-template-columns: minmax(0, 1fr);
+                align-content: center;
+                gap: 1.75rem;
+                min-height: calc(100vh - 4.5rem);
+                padding: 2.25rem 1rem
+            }
+
+            .auth-intro {
+                padding: 0
+            }
+
+            .auth-intro-kicker {
+                margin-bottom: .7rem;
+                font-size: .65rem
+            }
+
+            .auth-intro h2 {
+                max-width: 14ch;
+                margin-bottom: .7rem;
+                font-size: clamp(2.35rem, 11vw, 3.25rem)
+            }
+
+            .auth-intro p {
+                font-size: .95rem;
+                line-height: 1.6
+            }
+
+            .auth-intro-rule {
+                margin-top: 1rem
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-layout {
+                gap: 1.35rem;
+                padding-block: 1.75rem
+            }
+
+            .auth-intro h2 {
+                max-width: 16ch;
+                margin-bottom: .55rem;
+                font-size: clamp(2.15rem, 10vw, 2.7rem)
+            }
+
+            .auth-intro p {
+                font-size: .875rem
+            }
+
+            .auth-intro-rule {
+                margin-top: .75rem
+            }
+
         }
 
         body[data-theme="dark"] .auth-config {
@@ -2349,41 +2602,8 @@
         function renderAuth(message = '', sessionUser = null, isError = false) {
             const signup = AUTH_MODE === 'signup';
             const configMessage = !authClient ? (supabaseConfigured ? 'The authentication library did not load. Check your connection and reload.' : 'To enable account access, add your Supabase project URL and publishable key in the page configuration.') : '';
-            const authArt = `<svg class="auth-art auth-art-left" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
-                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-                        <ellipse cx="110" cy="110" rx="76" ry="38" transform="rotate(-32 110 110)" opacity=".5"/>
-                        <ellipse cx="110" cy="110" rx="48" ry="82" transform="rotate(28 110 110)" opacity=".34"/>
-                        <circle cx="110" cy="110" r="28" opacity=".7"/>
-                        <path d="M110 65v17m0 56v17m45-45h-17m-56 0H65m77.8-32.8-12 12m-41.6 41.6-12 12m65.6 0-12-12m-41.6-41.6-12-12"/>
-                        <path d="m110 91 5.5 13.5L129 110l-13.5 5.5L110 129l-5.5-13.5L91 110l13.5-5.5z" fill="currentColor" fill-opacity=".16"/>
-                        <circle cx="39" cy="71" r="4" fill="currentColor"/>
-                        <circle cx="174" cy="153" r="3" fill="currentColor"/>
-                        <path d="m171 49 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="currentColor" fill-opacity=".35"/>
-                    </g>
-                </svg>
-                <svg class="auth-art auth-art-right" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
-                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">
-                        <path d="M26 70c30-12 58-9 84 7v96c-25-16-53-20-84-7z" fill="currentColor" fill-opacity=".08"/>
-                        <path d="M194 70c-30-12-58-9-84 7v96c25-16 53-20 84-7z" fill="currentColor" fill-opacity=".12"/>
-                        <path d="M110 77v96M41 91c20-5 38-2 53 7m-53 9c20-5 38-2 53 7m-53 9c16-4 30-3 43 2m94-34c-20-5-38-2-53 7m53 9c-20-5-38-2-53 7m53 9c-16-4-30-3-43 2"/>
-                        <path d="M47 186h126" opacity=".55"/>
-                        <path d="m177 36 4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="currentColor" fill-opacity=".3"/>
-                        <circle cx="40" cy="48" r="3" fill="currentColor"/>
-                        <circle cx="190" cy="137" r="4" fill="currentColor"/>
-                    </g>
-                </svg>
-                </svg>`;
-            const capArt = `<svg class="auth-art auth-art-small auth-art-cap" viewBox="0 0 140 120" aria-hidden="true" focusable="false">
-                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
-                        <path d="m15 43 55-25 55 25-55 25z" fill="currentColor" fill-opacity=".12"/>
-                        <path d="M36 53v25c20 17 48 17 68 0V53M125 44v33"/>
-                        <circle cx="125" cy="81" r="3.5" fill="currentColor"/>
-                        <circle cx="28" cy="91" r="3" fill="currentColor"/>
-                    </g>
-                </svg>`;
-            const pageArt = `${authArt}${capArt}`;
             $('#app').innerHTML = `<header class="sticky top-0 z-30 backdrop-blur bg-[#09090b]/80 border-b border-white/10"><div class="flex flex-wrap items-center gap-3 px-4 py-3">${brandHome()}<div class="flex items-center gap-3 ml-auto">${themeToggle()}</div></div></header>
-                <main class="auth-layout">${pageArt}<section class="auth-panel"><h1 class="text-2xl font-semibold mb-2">${signup?'Create your account':'Welcome back'}</h1><p id="auth-description" class="text-sm text-zinc-500 mb-6">${signup?'Sign up with your school email to request access.':'Sign in to continue to your syllabus workspace.'}</p>${configMessage?`<div class="auth-config mb-4">${esc(configMessage)}</div>`:''}<form id="auth-form" class="grid gap-3">${signup?`<label class="text-sm font-medium" for="auth-username">Username</label><input class="in" id="auth-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" title="Use 3–24 letters, numbers, or underscores" required><p class="text-xs text-zinc-500">This name appears in activity notifications.</p>`:''}<label class="text-sm font-medium" for="auth-email">Email</label><input class="in" id="auth-email" name="email" type="email" autocomplete="email" required><label class="text-sm font-medium" for="auth-password">Password</label><input class="in" id="auth-password" name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="8" required><div id="auth-message" class="auth-message ${isError?'error':''}" role="status" aria-live="polite">${esc(message)}</div><button class="btn pri w-full justify-center" type="submit" ${authClient?'':'disabled'}>${signup?'Create account':'Sign in'}</button></form><div class="mt-5 text-sm text-center">${signup?'Already have an account?':'New to syllatracker?'} <button class="auth-switch" type="button" data-auth-action="toggle">${signup?'Sign in':'Create account'}</button></div>${sessionUser?`<button class="btn w-full justify-center mt-4" type="button" data-auth-action="signout">${ic('log-out')} Sign out</button>`:''}<p id="auth-footnote" class="text-xs text-zinc-500 mt-6">Your role must be assigned by an administrator before you can access the workspace.</p></section></main>`;
+                <main class="auth-layout"><section class="auth-intro" aria-labelledby="auth-intro-title"><span class="auth-intro-kicker">Syllatracker / School workspace</span><h2 id="auth-intro-title">A clearer view of what's being taught.</h2><p>Keep courses, curriculum progress, and planning in one place.</p><div class="auth-intro-rule" aria-hidden="true">Plan / Teach / Review</div></section><section class="auth-panel"><h1 class="text-2xl font-semibold mb-2">${signup?'Create your account':'Welcome back'}</h1><p id="auth-description" class="text-sm text-zinc-500 mb-6">${signup?'Sign up with your school email to request access.':'Sign in to continue to your syllabus workspace.'}</p>${configMessage?`<div class="auth-config mb-4">${esc(configMessage)}</div>`:''}<form id="auth-form" class="grid gap-3">${signup?`<label class="text-sm font-medium" for="auth-username">Username</label><input class="in" id="auth-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" title="Use 3–24 letters, numbers, or underscores" required><p class="text-xs text-zinc-500">This name appears in activity notifications.</p>`:''}<label class="text-sm font-medium" for="auth-email">Email</label><input class="in" id="auth-email" name="email" type="email" autocomplete="email" required><label class="text-sm font-medium" for="auth-password">Password</label><input class="in" id="auth-password" name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="8" required><div id="auth-message" class="auth-message ${isError?'error':''}" role="status" aria-live="polite">${esc(message)}</div><button class="btn pri w-full justify-center" type="submit" ${authClient?'':'disabled'}>${signup?'Create account':'Sign in'}</button></form><div class="mt-5 text-sm text-center">${signup?'Already have an account?':'New to syllatracker?'} <button class="auth-switch" type="button" data-auth-action="toggle">${signup?'Sign in':'Create account'}</button></div>${sessionUser?`<button class="btn w-full justify-center mt-4" type="button" data-auth-action="signout">${ic('log-out')} Sign out</button>`:''}<p id="auth-footnote" class="text-xs text-zinc-500 mt-6">Your role must be assigned by an administrator before you can access the workspace.</p></section></main>`;
             const panel = $('#app .auth-panel'),
                 authDescription = panel.querySelector('#auth-description'),
                 authFootnote = panel.querySelector('#auth-footnote');
@@ -2411,7 +2631,8 @@
         }
 
         function renderWorkspaceStatus(message, error = null) {
-            $('#app').innerHTML = `<main class="status-layout"><section class="status-panel" role="${error?'alert':'status'}" aria-live="polite"><div class="flex items-center gap-3 mb-4">${error?'': '<span class="status-spinner" aria-hidden="true"></span>'}<h1 class="text-xl font-semibold">${error?'Unable to load your workspace':'Loading your workspace'}</h1></div><p class="text-sm text-zinc-600">${esc(message)}</p>${error?.message?`<p class="text-xs text-zinc-500 mt-3">${esc(error.message)}</p>`:''}${error?'<button class="btn pri mt-5" type="button" data-auth-action="retry">Retry</button>':''}</section></main>`;
+            const title = error ? 'Unable to load your workspace' : 'Loading your workspace';
+            $('#app').innerHTML = `<main class="status-layout workspace-status-layout"><section class="status-panel workspace-status-panel ${error?'is-error':''}" role="${error?'alert':'status'}" aria-live="polite"><div class="workspace-status-brand"><span class="workspace-status-edition">School workspace</span></div><span class="workspace-status-kicker">${error?'Workspace / Needs attention':'Workspace / Getting ready'}</span><h1 class="workspace-status-title">${title}</h1><p class="workspace-status-copy">${esc(message)}</p>${error?.message?`<p class="text-xs text-zinc-500 mt-3">${esc(error.message)}</p>`:''}<div class="workspace-status-track" aria-hidden="true">${error?'':'<span></span>'}</div><div class="workspace-status-footer"><span class="workspace-status-state">${error?'Action needed':'Connecting to your syllabus'}</span><span class="workspace-status-edition">${error?'Check connection':'Please wait'}</span></div>${error?'<button class="btn pri mt-5" type="button" data-auth-action="retry">Retry</button>':''}</section></main>`;
             window.lucide && lucide.createIcons()
         }
 
@@ -2704,10 +2925,22 @@
                 P = H ? Math.round(D / H * 100) : 0,
                 lt = cs.filter(late),
                 faculties = new Set(cs.map(c=>c.fac)).size,
-                grades = [...new Set(cs.map(c=>c.grade))].sort().join(' & ') || 'none';
+                grades = [...new Set(cs.map(c=>c.grade))].sort().join(' & ') || 'none',
+                chapters = cs.flatMap(c => c.units.flatMap(u => u.chs.map(ch => ({
+                    course: c.name,
+                    title: ch.t,
+                    progress: cp(ch)
+                })))),
+                chapterStrip = chapters.length
+                    ? `<div class="overview-chapter-strip" role="group" aria-label="Progress by chapter">${chapters.map(ch => {
+                        const state = ch.progress === 100 ? 'is-complete' : ch.progress > 0 ? 'is-started' : '',
+                            label = `${ch.course} · ${ch.title}: ${ch.progress}% complete`;
+                        return `<span class="overview-chapter-mark ${state}" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${ch.progress}" title="${esc(label)}" style="--chapter-progress:${ch.progress}%"><span></span></span>`
+                    }).join('')}</div>`
+                    : '<div class="overview-chapter-empty">No chapters added yet.</div>';
             const stat = (title, value, caption, icon, variant = '') => `<section class="overview-stat ${variant}"><div class="overview-stat-heading"><span class="overview-eyebrow">${title}</span><span class="overview-icon" aria-hidden="true">${ic(icon)}</span></div><div><div class="overview-stat-value">${value}</div><div class="overview-stat-caption" title="${esc(caption)}">${esc(caption)}</div></div></section>`;
             return `<section class="overview-summary" aria-label="Syllabus overview">
- <div class="overview-progress"><div class="overview-progress-heading"><span class="overview-eyebrow">Overall syllabus progress</span><span class="overview-icon" aria-hidden="true">${ic('chart-no-axes-column-increasing')}</span></div><div><div class="overview-progress-value"><strong>${P}%</strong><span class="overview-progress-caption">of teaching hours completed</span></div><div class="overview-progress-track" role="progressbar" aria-label="Overall syllabus progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${P}"><div class="overview-progress-fill" style="width:${P}%"></div></div></div></div>
+ <div class="overview-progress"><div class="overview-progress-heading"><span class="overview-eyebrow">Overall syllabus progress</span><span class="overview-icon" aria-hidden="true">${ic('chart-no-axes-column-increasing')}</span></div><div><div class="overview-progress-value"><strong>${P}%</strong><span class="overview-progress-caption">of teaching hours completed</span></div><div class="overview-chapter-heading"><span>Chapter by chapter</span><span>${chapters.length} ${chapters.length === 1 ? 'chapter' : 'chapters'}</span></div>${chapterStrip}</div></div>
  ${stat('Active subjects',cs.length,`${faculties} ${faculties === 1 ? 'faculty' : 'faculties'} · Grades ${grades}`,'book-open')}
  ${stat('Behind schedule',lt.length,lt.map(c=>`${c.name} · Grade ${c.grade}`).join(', ')||'Every subject is on pace','triangle-alert',lt.length?'is-alert':'is-clear')}
  ${stat('Syllabus hours',`${Math.round(D)}<span class="text-base text-zinc-500 font-sans"> / ${Math.round(H)} h</span>`,`${Math.round(H-D)} h remaining`,'clock-3')}</section>
@@ -2756,7 +2989,7 @@
             const lt = S.courses.filter(late);
             return `<div class="flex flex-wrap gap-2 justify-between items-center mb-3"><div class="font-medium">Alert engine <span class="text-xs text-zinc-500 ml-1">Flags subjects more than 15% behind projected pace</span></div><button data-act="addc" class="btn pri">${ic('plus')} Add subject</button></div>
  ${lt.length?lt.map(c=>`<div class="card p-4 mb-3 !border-red-500/30 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[200px]"><div class="font-medium flex flex-wrap gap-2 items-center">${lab(c)} ${tag(c)}</div><div class="text-xs text-zinc-400 mt-1">${esc(c.teacher_name || 'Name not set')}: ${pct(c)}% complete vs ${c.pace}% projected</div></div><button data-act="emailteacher" data-id="${c.id}" class="btn pri">Email teacher</button></div>`).join(''):'<div class="card p-4 mb-3 text-sm text-emerald-400">All subjects are within 15% of projected pace.</div>'}
- <div class="font-medium mt-6 mb-3">Course master</div><div class="card overflow-x-auto">${tbl(['Subject','Teacher','Faculty','Hours','Chapter map','Pace','Status','Actions'],S.courses.map(c=>`<tr class="border-t border-white/5"><td class="p-3 whitespace-nowrap">${lab(c)}</td><td class="p-3 whitespace-nowrap">${esc(c.teacher_name||'Name not set')}</td><td class="p-3">${c.fac}</td><td class="p-3">${Math.round(hrs(c))} h</td><td class="p-3"><div class="course-matrix-cell"><div class="matrix-tiles matrix-tiles-compact">${chapterTiles(c)}</div><span class="text-xs text-zinc-400">${pct(c)}% by teaching hours</span></div></td><td class="p-3">${c.pace}%</td><td class="p-3">${tag(c)}</td><td class="p-3"><div class="flex flex-wrap gap-2"><button data-act="teachername" data-id="${c.id}" class="btn whitespace-nowrap">${c.teacher_name?'Edit name':'Set name'}</button>${S.role === 'hod' || isOwner() ? `<button data-act="delcourse" data-id="${esc(c.id)}" class="btn whitespace-nowrap" aria-label="Remove ${esc(c.name)}">${ic('trash-2')} Remove</button>` : ''}</div></td></tr>`).join(''))}</div>`
+ <div class="font-medium mt-6 mb-3">Course master</div><div class="card overflow-x-auto">${tbl(['Subject','Teacher','Faculty','Hours','Chapter map','Pace','Status','Actions'],S.courses.map(c=>`<tr class="border-t border-white/5"><td class="p-3 whitespace-nowrap">${lab(c)}</td><td class="p-3 whitespace-nowrap">${esc(c.teacher_name||'Name not set')}</td><td class="p-3">${c.fac}</td><td class="p-3">${Math.round(hrs(c))} h</td><td class="p-3"><div class="course-matrix-cell"><div class="matrix-tiles matrix-tiles-compact">${chapterTiles(c)}</div><span class="text-xs text-zinc-400">${pct(c)}% by teaching hours</span></div></td><td class="p-3">${c.pace}%</td><td class="p-3">${tag(c)}</td><td class="p-3"><div class="flex flex-wrap gap-2"><button data-act="teachername" data-id="${c.id}" class="btn whitespace-nowrap">${c.teacher_name?'Edit name':'Set name'}</button>${S.role === 'hod' || isOwner() ? `<button data-act="delcourse" data-id="${esc(c.id)}" class="btn whitespace-nowrap" aria-label="Remove ${esc(c.name)}">${ic('trash-2')}</button>` : ''}</div></td></tr>`).join(''))}</div>`
         };
 
         const arows = () => {
